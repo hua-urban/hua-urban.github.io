@@ -47,4 +47,5 @@ test('refuses to publish when a source shrinks below 80% of the last published s
   assert.equal(assertNoSharpDrop('roster members', 44, 55), 44);
   assert.equal(assertNoSharpDrop('roster members', 60, 55), 60);
   assert.equal(assertNoSharpDrop('PALMS rows', 12, undefined), 12, 'first sync has no baseline');
+  assert.throws(() => assertNoSharpDrop('PALMS rows', 40, 50, 0.9), /below 90% /, 'message reflects the configured ratio');
 });
