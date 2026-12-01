@@ -24,11 +24,16 @@ export function mapEvents(rows, members, today) {
   if (!Array.isArray(members)) throw new Error("Current member roster is not an array.");
   const cutoff = eventDate(today);
   if (!cutoff || cutoff !== today) throw new Error("Activity cutoff must be a valid YYYY-MM-DD date.");
+  const [year, month, day] = cutoff.split("-").map(Number);
+  const firstDay = new Date(Date.UTC(year, month - 7, 1));
+  const lastDayOfMonth = new Date(Date.UTC(year, month - 6, 0)).getUTCDate();
+  firstDay.setUTCDate(Math.min(day, lastDayOfMonth));
+  const earliest = firstDay.toISOString().slice(0, 10);
 
   return rows.map(row => {
     const name = String(row?.["活動標題"] || row?.["名稱"] || "").trim();
     const date = eventDate(row?.["日期"]);
-    if (!name || !date || date >= cutoff) return null;
+    if (!name || !date || date < earliest || date >= cutoff) return null;
     return { name, date };
   }).filter(Boolean)
     .sort((a, b) => b.date.localeCompare(a.date))
