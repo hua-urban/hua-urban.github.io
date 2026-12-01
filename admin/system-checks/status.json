@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T06:42:39.439Z",
+  "updatedAt": "2026-12-01T11:41:17.898Z",
   "audit": {
     "checkedAt": "2026-11-30T14:26:20.525Z",
     "status": "success",
@@ -25,8 +25,8 @@
     {
       "name": "晨光抽獎",
       "status": "success",
-      "completedAt": "2026-12-01T05:36:03Z",
-      "url": "https://github.com/hua-urban/bni-lottery/actions/runs/46584112498"
+      "completedAt": "2026-12-01T10:55:07Z",
+      "url": "https://github.com/hua-urban/bni-lottery/actions/runs/46631307250"
     },
     {
       "name": "總簡報與排程",
@@ -43,8 +43,8 @@
     {
       "name": "產業鏈分組",
       "status": "success",
-      "completedAt": "2026-11-26T17:47:51Z",
-      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/45870709013"
+      "completedAt": "2026-12-01T06:44:30Z",
+      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/46592758341"
     },
     {
       "name": "培訓進度回報",
@@ -67,8 +67,8 @@
     {
       "name": "追綠光",
       "status": "success",
-      "completedAt": "2026-11-26T05:36:22Z",
-      "url": "https://github.com/hua-urban/greenlight-connect-test/actions/runs/45762678684"
+      "completedAt": "2026-12-01T07:44:47Z",
+      "url": "https://github.com/hua-urban/greenlight-connect-test/actions/runs/46600856669"
     },
     {
       "name": "紅綠燈上傳後端",
@@ -79,8 +79,8 @@
     {
       "name": "華都更官網",
       "status": "success",
-      "completedAt": "2026-12-01T05:48:06Z",
-      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/46585580524"
+      "completedAt": "2026-12-01T10:55:15Z",
+      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/46631325442"
     },
     {
       "name": "來賓報名",
