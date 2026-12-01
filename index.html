@@ -1956,7 +1956,8 @@ section[id]{scroll-margin-top:68px}
 <!-- ── MSP 課程（靜態說明卡，2026-06-25 更新）── -->
 <!-- ── 培訓快訊（TRAINING_FEED_7XK2）：自動同步 BNI 官方培訓頁 ──
      資料源：https://bntw.niiice-design.com/news-category/training/
-     更新方式：Mac Mini 每日爬蟲 → 寫入 Google Sheet「培訓快訊」分頁 → 前端 fetch GAS API
+     更新方式：Google Apps Script 時間觸發器每天約 06:00 抓取 → 寫入 Google Sheet「培訓快訊」分頁 → 前端 fetch GAS API
+     （2026-12-01 對帳：Mac Mini 上沒有這支爬蟲；GAS 回傳的「更新：2026-12-01 06:09」證明觸發器在跑）
      接 GAS 前：先用真資料寫死預覽（trainingFallback），給值後改 fetch。 -->
 <section class="msp" id="msp">
   <div class="container">
