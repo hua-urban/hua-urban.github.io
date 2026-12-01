@@ -321,7 +321,7 @@ dialog::backdrop{background:rgba(30,16,24,.65)}
 <section class="page" id="p-sponsor">
   <div class="card">
     <h2>登記一份贊助</h2>
-    <div class="hint">登記好的場次，當天打開抽獎機會自動帶入禮品與贊助人。</div>
+    <div class="hint">登記好的場次，當天打開抽獎機會自動帶入禮品與贊助人。兩位一起贊助：贊助人寫「甲、乙」，禮品照同樣順序寫「A、B」，6:45 自動給第一位、6:50 給第二位；禮品只寫一樣就兩輪同一樣。</div>
     <div class="grid two">
       <div><label class="f" for="spDate">哪一場</label><select class="in" id="spDate"></select></div>
       <div><label class="f" for="spWho">贊助人</label><input class="in" id="spWho" list="memberList" placeholder="輸入姓名"></div>
@@ -1105,12 +1105,32 @@ function nextWednesdays(n){
   for(let i=0;i<n;i++){ out.push(ymdLocal(d)); d.setDate(d.getDate()+7); }
   return out;
 }
+/** 用「、」切開；括號、書名號裡的「、」不算（例：王振伊（喬王）、書《A、B》）。 */
+function splitList(s){
+  const out=[]; let cur='', depth=0;
+  for(const ch of String(s||'')){
+    if('（(《「【'.includes(ch)) depth++;
+    else if('）)》」】'.includes(ch) && depth>0) depth--;
+    if(ch==='、' && depth===0){ out.push(cur.trim()); cur=''; } else cur+=ch;
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean);
+}
+/** 一場的贊助登記 → 兩輪各給誰、送什麼（2026-12-01）。
+ *  贊助人寫兩位（「甲、乙」）：6:45 給第一位、6:50 給第二位；禮品也寫兩樣就照順序配，只寫一樣就兩輪同一樣。
+ *  一位或三位以上照舊，兩輪都帶整串。 */
+function sponsorRounds(who, gift){
+  const ws = splitList(who), gs = splitList(gift);
+  if(ws.length !== 2) return [{gift, sponsor:who},{gift, sponsor:who}];
+  const g = gs.length === 2 ? gs : [gift, gift];
+  return [{gift:g[0], sponsor:ws[0]},{gift:g[1], sponsor:ws[1]}];
+}
 /** 今天有登記贊助、而今日設定還空著 → 自動帶入兩輪的禮品與贊助人。回傳有沒有改。 */
 function applySponsorPlan(){
   const sp = S.sponsors[S.today.date];
   if(!sp || !sp.who) return false;
   if(S.today.rounds.some(x=>x && (x.gift||x.sponsor))) return false;
-  S.today.rounds = [{gift:sp.gift, sponsor:sp.who},{gift:sp.gift, sponsor:sp.who}];
+  S.today.rounds = sponsorRounds(sp.who, sp.gift);
   return true;
 }
 function renderSponsor(){
@@ -1137,7 +1157,7 @@ function saveSponsor(date, who, gift, how){
   S.sponsors[date] = {date, who, gift, how, ts};
   // 登記的是今天、今天又還沒抽 → 今日設定一起換掉
   if(date===S.today.date && !S.history.some(h=>h.date===date)){
-    S.today.rounds = [{gift, sponsor:who},{gift, sponsor:who}];
+    S.today.rounds = sponsorRounds(who, gift);
   }
   save(); syncOp('sponsor', {key:date, date, who, gift, qty:2, how, ts});
 }
