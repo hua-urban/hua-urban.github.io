@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: '24'
       - run: node --test automation/*.test.mjs
+      - name: 物業平台登錄送出前檢查
+        run: node --test property-platform/*.test.cjs
       - name: 部署來源禁止舊端點
         run: node automation/check-backend-contracts.mjs --root . --source-only
       - name: 正式服務核對
