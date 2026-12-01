@@ -2100,8 +2100,7 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
 // 組名與組聚時間由共用試算表讀取，見 assets/site-content.js。
 // ─────────────────────────────────────────────
 // Hero Carousel（CAROUSEL_XQ47W9LB）
-// 三張輪播：影片 / 董顧 / 九長
-// 影片 slide（index 0）停留 8 秒，其餘 4.5 秒
+// 首張停留 8 秒，其餘 4.5 秒
 // 播放中暫停輪播（VIDPAUSE_YT_API）：
 //   YouTube IFrame Player API 監聽 onStateChange
 //   PLAYING → clearInterval + videoPlaying=true
@@ -2112,6 +2111,9 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
   var dots   = document.querySelectorAll('#heroCarousel .carousel-dot');
   var cur = 0, total = slides.length, timer = null;
   var videoPlaying = false; // 旗標：影片是否正在播放
+  var cover = document.getElementById('ytCover');
+  var videoSlide = cover.closest('.hero-slide');
+  var player = null;
 
   // 若 data-img 有值，設 background-image
   slides.forEach(function(s){
@@ -2120,11 +2122,16 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
   });
 
   function go(n){
-    // 雙保險：影片播放中不強制推進
-    if(videoPlaying){ return; }
+    var next = (n + total) % total;
+    if(next === cur){ return; }
+    if(slides[cur] === videoSlide && !cover.isConnected){
+      videoPlaying = false;
+      if(player){ player.destroy(); player = null; }
+      document.getElementById('ytSlideWrap').replaceChildren(cover);
+    }
     slides[cur].classList.remove('active');
     dots[cur].classList.remove('active');
-    cur = (n + total) % total;
+    cur = next;
     slides[cur].classList.add('active');
     dots[cur].classList.add('active');
     resetTimer();
@@ -2133,7 +2140,6 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
   function resetTimer(){
     clearInterval(timer);
     if(videoPlaying){ return; } // 播放中不啟動計時器
-    // 影片 slide（index 0）停留 8 秒，讓使用者有時間點播
     var delay = (cur === 0) ? 8000 : 4500;
     timer = setInterval(function(){ go(cur + 1); }, delay);
   }
@@ -2148,8 +2154,7 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
   // 若 YT API 尚未就緒，先 clearInterval 停輪播（保底：使用者點了就是要看影片）
   window.ytCoverPlay = function(){
     var wrap = document.getElementById('ytSlideWrap');
-    var cover = document.getElementById('ytCover');
-    if(!wrap || !cover){ return; }
+    if(!wrap || !cover.isConnected){ return; }
 
     // 立即停輪播（保底：不等 YT.Player 回調）
     videoPlaying = true;
@@ -2159,7 +2164,7 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
     cover.remove();
     var iframe = document.createElement('iframe');
     iframe.id = 'ytHeroPlayer';
-    iframe.src = 'https://www.youtube.com/embed/h_OW0u4A59k?rel=0&autoplay=1&enablejsapi=1&origin=https://hua-urban.github.io';
+    iframe.src = 'https://www.youtube.com/embed/h_OW0u4A59k?rel=0&autoplay=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
     iframe.title = '華都更 - 要讓都更真正動起來';
     iframe.setAttribute('frameborder','0');
     iframe.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
@@ -2169,10 +2174,12 @@ var GAS_CAL_URL = 'https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-
     // 嘗試用 YT.Player API 精細監聽（暫停/結束時重啟輪播）
     // 若 API 已載好直接用；未載好等 onYouTubeIframeAPIReady 補呼叫
     function initYtPlayer(){
+      if(!iframe.isConnected){ return false; }
       if(typeof YT === 'undefined' || typeof YT.Player === 'undefined'){ return false; }
-      new YT.Player('ytHeroPlayer', {
+      player = new YT.Player(iframe, {
         events:{
           onStateChange: function(e){
+            if(!iframe.isConnected){ return; }
             if(e.data === YT.PlayerState.PLAYING){
               videoPlaying = true;
               clearInterval(timer);
