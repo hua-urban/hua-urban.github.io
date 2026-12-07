@@ -29,6 +29,7 @@ SOURCE_TEMPLATE = "https://bninwb.autolab.cloud/{ym}/hua-urban.html"
 DEFAULT_OUTPUT = Path(__file__).with_name("monthly.json")
 MAX_SOURCE_BYTES = 3 * 1024 * 1024
 SOURCE_TIMEOUT_SECONDS = 30
+MONTHS_TO_KEEP = 6
 LIGHT_FIELDS = ("green", "amber", "red", "grey")
 SOURCE_LIGHTS = {
     "green": "green",
@@ -98,10 +99,9 @@ def shift_month(month: str, delta: int) -> str:
     return f"{shifted_year:04d}-{zero_based_month + 1:02d}"
 
 
-def month_window(target: str) -> tuple[str, str, str]:
-    """Return target and its two immediately preceding calendar months."""
-    _month_index(target)
-    return target, shift_month(target, -1), shift_month(target, -2)
+def month_window(target: str) -> tuple[str, ...]:
+    """Return the target and the five preceding calendar months."""
+    return tuple(shift_month(target, -offset) for offset in range(MONTHS_TO_KEEP))
 
 
 def previous_month_taipei(now: datetime | None = None) -> str:
@@ -518,6 +518,10 @@ def _validate_existing_record(record: object) -> dict:
         if any(isinstance(counts[key], bool) or not isinstance(counts[key], int) or counts[key] < 0 for key in LIGHT_FIELDS):
             raise ValueError("counts must be nonnegative integers")
         members = record["members"]
+        if members is None:
+            if sum(counts.values()) != chapter["size"]:
+                raise ValueError("light counts do not match chapter size")
+            return record
         if not isinstance(members, list):
             raise ValueError("members must be a list")
         calculated_counts = {key: 0 for key in LIGHT_FIELDS}
@@ -624,7 +628,7 @@ def sync_monthly(
     changed = False
     if available_not_after_target:
         newest_available = max(available_not_after_target)
-        oldest_retained = shift_month(newest_available, -2)
+        oldest_retained = month_window(newest_available)[-1]
         retained = [
             merged[month]
             for month in sorted(merged, reverse=True)

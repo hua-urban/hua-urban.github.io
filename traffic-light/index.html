@@ -164,7 +164,7 @@
     <header>
       <p class="eyebrow">BNI 華都更分會</p>
       <h1>會員紅綠燈</h1>
-      <p class="lead">LTNA 官方月報｜最近 3 期。最新月份預設展開，前兩期可展開查看。</p>
+      <p class="lead">LTNA 官方月報｜最近 6 期。最新一期預設展開，其餘月份可點開查看。</p>
     </header>
 
     <nav class="view-nav" aria-label="選擇檢視方式">
@@ -196,7 +196,7 @@
         </div>
       </div>
       <p id="loadStatus" class="status" role="status" aria-live="polite">正在載入官方月報…</p>
-      <div id="monthList" class="month-list" role="region" aria-label="最近三期官方月報"></div>
+      <div id="monthList" class="month-list" role="region" aria-label="最近六期官方月報"></div>
     </section>
 
     <section id="weeklyView" aria-labelledby="weeklyHeading" hidden>
@@ -548,7 +548,7 @@
       function makeMonthCard(monthData, index) {
         var data = monthData && typeof monthData === 'object' ? monthData : {};
         var label = monthLabel(data.month, data.period);
-        var members = Array.isArray(data.members) ? data.members : [];
+        var members = Array.isArray(data.members) ? data.members : null;
         var chapter = data.chapter && typeof data.chapter === 'object' ? data.chapter : {};
         var counts = data.counts && typeof data.counts === 'object' ? data.counts : {};
         var card = element('article', 'month-card');
@@ -559,7 +559,9 @@
         summaryText.appendChild(element('span', 'month-title', label));
         summaryText.appendChild(element('span', 'month-subtitle', '　｜　官方 LTNA 月報'));
         summary.appendChild(summaryText);
-        var summaryCount = element('span', 'month-subtitle', '會員名單 ' + numberFormat.format(members.length) + ' 位');
+        var summaryCount = element('span', 'month-subtitle', members
+          ? '會員名單 ' + numberFormat.format(members.length) + ' 位'
+          : '僅分會統計');
         summary.appendChild(summaryCount);
         details.appendChild(summary);
 
@@ -598,6 +600,13 @@
 
         var tools = element('div', 'member-tools');
         tools.appendChild(element('h3', 'section-heading', '會員明細'));
+        if (!members) {
+          content.appendChild(tools);
+          content.appendChild(element('p', '', '本期提供分會指標及燈號統計，會員明細未提供。'));
+          details.appendChild(content);
+          card.appendChild(details);
+          return { card: card, rowCount: null };
+        }
         var rowCount = element('p', 'member-count', '會員名單 ' + numberFormat.format(members.length) + ' 位');
         tools.appendChild(rowCount);
         var exportButton = element('button', 'csv-button', '匯出本月完整名單 CSV');
@@ -651,16 +660,18 @@
           document.getElementById('checkedAt').replaceWith(safeDate(data.checkedAt, 'checkedAt'));
           var months = data.months.slice().sort(function (a, b) {
             return String(b && b.month || '').localeCompare(String(a && a.month || ''));
-          }).slice(0, 3);
+          }).slice(0, 6);
           if (!months.length) {
-            fail('目前沒有官方月報資料。加入月份資料後，這裡會依最新月份顯示最近 3 期。');
+            fail('目前沒有官方月報資料。加入月份資料後，這裡會依最新月份顯示最近 6 期。');
             return;
           }
           var cards = [];
           months.forEach(function (month, index) {
             var result = makeMonthCard(month, index);
-            result.rowCount.dataset.monthIndex = String(index);
-            result.rowCount.dataset.memberCount = String(result.memberCount);
+            if (result.rowCount) {
+              result.rowCount.dataset.monthIndex = String(index);
+              result.rowCount.dataset.memberCount = String(result.memberCount);
+            }
             cards.push(result.card);
           });
           monthList.replaceChildren.apply(monthList, cards);

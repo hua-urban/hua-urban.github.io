@@ -36,7 +36,7 @@ jobs:
           ref: master
           fetch-depth: 0
 
-      - name: Import the target and two preceding calendar months
+      - name: Import the target and five preceding calendar months
         id: importer
         if: steps.gate.outputs.run == 'true'
         continue-on-error: true

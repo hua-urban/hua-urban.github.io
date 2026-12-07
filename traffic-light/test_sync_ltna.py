@@ -100,7 +100,10 @@ class ParseReportTests(unittest.TestCase):
             sync_ltna.parse_report(report_html().replace("<td>3</td><td>2</td>", "<td></td><td>2</td>"), "2026-09")
 
     def test_month_window_crosses_year_boundary(self):
-        self.assertEqual(sync_ltna.month_window("2026-01"), ("2026-01", "2025-12", "2025-11"))
+        self.assertEqual(
+            sync_ltna.month_window("2026-01"),
+            ("2026-01", "2025-12", "2025-11", "2025-10", "2025-09", "2025-08"),
+        )
         self.assertEqual(sync_ltna.shift_month("2025-01", -1), "2024-12")
         utc_time = datetime(2025, 12, 31, 16, 30, tzinfo=timezone.utc)
         self.assertEqual(sync_ltna.previous_month_taipei(utc_time), "2025-12")
@@ -119,13 +122,15 @@ class SyncMonthlyTests(unittest.TestCase):
         payload = {"updatedAt": "2026-10-01T00:00:00.000Z", "checkedAt": "2026-10-01T00:00:00.000Z", "months": records}
         self.path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    def test_imports_target_and_two_prior_months_sorted_on_year_rollover(self):
-        reports = {month: source_record(month) for month in ("2026-01", "2025-12", "2025-11")}
+    def test_imports_six_months_and_drops_older_data_on_year_rollover(self):
+        expected = ["2026-01", "2025-12", "2025-11", "2025-10", "2025-09", "2025-08"]
+        self.write_existing([source_record("2025-07")])
+        reports = {month: source_record(month) for month in expected}
         result = sync_ltna.sync_monthly("2026-01", self.path, fetcher=reports.__getitem__, now=self.fixed_time)
         self.assertTrue(result.latest_available)
         self.assertTrue(result.changed)
         payload = json.loads(self.path.read_text(encoding="utf-8"))
-        self.assertEqual([item["month"] for item in payload["months"]], ["2026-01", "2025-12", "2025-11"])
+        self.assertEqual([item["month"] for item in payload["months"]], expected)
 
     def test_delayed_target_keeps_known_target_and_writes_valid_older_sources(self):
         known_target = source_record("2026-09", total=75, previous=70)
@@ -158,10 +163,10 @@ class SyncMonthlyTests(unittest.TestCase):
         self.assertFalse(result.changed)
         self.assertEqual(self.path.read_bytes(), before)
 
-    def test_unavailable_target_retains_two_prior_calendar_months_from_newest_available(self):
-        june = source_record("2026-06")
-        self.write_existing([june])
-        reports = {month: source_record(month) for month in ("2026-08", "2026-07")}
+    def test_unavailable_target_retains_six_calendar_months_from_newest_available(self):
+        march = dict(source_record("2026-03"), members=None)
+        self.write_existing([march, source_record("2026-02")])
+        reports = {month: source_record(month) for month in ("2026-08", "2026-07", "2026-06", "2026-05", "2026-04")}
 
         def fetcher(month):
             if month == "2026-09":
@@ -171,7 +176,11 @@ class SyncMonthlyTests(unittest.TestCase):
         result = sync_ltna.sync_monthly("2026-09", self.path, fetcher=fetcher, now=self.fixed_time)
         self.assertFalse(result.latest_available)
         payload = json.loads(self.path.read_text(encoding="utf-8"))
-        self.assertEqual([item["month"] for item in payload["months"]], ["2026-08", "2026-07", "2026-06"])
+        self.assertEqual(
+            [item["month"] for item in payload["months"]],
+            ["2026-08", "2026-07", "2026-06", "2026-05", "2026-04", "2026-03"],
+        )
+        self.assertEqual(payload["months"][-1], march)
 
     def test_cli_returns_failure_for_a_delayed_latest_target(self):
         result = sync_ltna.SyncResult(
