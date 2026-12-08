@@ -1531,9 +1531,9 @@ td strong {
   max-width: 1140px;
   margin: auto;
   padding: 24px 30px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
 }
 .intake-header .brand small {
@@ -1726,26 +1726,7 @@ td strong {
  .review-case-table .review-case-action { display:none; }
 }
 
-.intake-header .brand,
-.entry-wordmark {
+.intake-wordmark {
   justify-content: center;
   text-align: center;
-}
-.intake-header .brand {
-  grid-column: 2;
-}
-.intake-header > a {
-  grid-column: 3;
-  justify-self: end;
-}
-@media (max-width: 480px) {
-  .intake-header {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .intake-header .brand,
-  .intake-header > a {
-    grid-column: 1;
-    justify-self: center;
-  }
 }

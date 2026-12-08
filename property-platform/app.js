@@ -433,8 +433,8 @@
   }
   const brandIcon = reviewAdapter || publicAdapter ? "brand/icon-512.png" : "https://hua-urban.com/property-platform/brand/icon-512.png";
   function brandMark() { return `<img class="brand-mark brand-icon" src="${brandIcon}" alt="都更">`; }
-  function brand({ withMark = true } = {}) {
-    return `<div class="brand">${withMark ? brandMark() : ""}<div><strong>華都更</strong><small>PROPERTY COLLABORATION</small></div></div>`;
+  function brand() {
+    return `<div class="brand">${brandMark()}<div><strong>華都更</strong><small>PROPERTY COLLABORATION</small></div></div>`;
   }
   function renderLogin(error = "") {
     closeImageViewer();
@@ -465,7 +465,7 @@
       : "";
     if (!staff()) {
       $("#app").innerHTML =
-        `<div class="intake-shell"><header class="intake-header">${brand({ withMark: false })}<a class="btn small subtle" href="https://hua-urban.com/">回華都更首頁</a></header><main id="main" class="intake-content" tabindex="-1">${notice}${content}</main><footer class="intake-footer">華都更・房地產需求登錄　｜　登錄內容僅供授權處理人員協助媒合與引薦。</footer></div>`;
+        `<div class="intake-shell"><header class="intake-header"><div class="brand intake-wordmark"><div><strong>華都更</strong><small>PROPERTY COLLABORATION</small></div></div><a class="btn small subtle" href="https://hua-urban.com/">回華都更首頁</a></header><main id="main" class="intake-content" tabindex="-1">${notice}${content}</main><footer class="intake-footer">華都更・房地產需求登錄　｜　登錄內容僅供授權處理人員協助媒合與引薦。</footer></div>`;
       document.title =
         state.view === "receipt"
           ? "需求登錄資料｜華都更"
@@ -1685,7 +1685,7 @@
   });
   boot().catch((error) => {
     $("#app").innerHTML =
-      `<main id="main" class="loading-page">${publicAdapter ? "" : brandMark()}<h1 style="font-size:22px">目前無法開啟平台</h1><p class="notice error">${esc(error.message || "請確認瀏覽器允許儲存資料，或改用一般瀏覽模式後重試。")}</p><button class="btn" id="retry-start">重新載入</button></main>`;
+      `<main id="main" class="loading-page">${brandMark()}<h1 style="font-size:22px">目前無法開啟平台</h1><p class="notice error">${esc(error.message || "請確認瀏覽器允許儲存資料，或改用一般瀏覽模式後重試。")}</p><button class="btn" id="retry-start">重新載入</button></main>`;
     $("#retry-start").onclick = () => location.reload();
   });
 })();
