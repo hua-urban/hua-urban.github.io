@@ -465,7 +465,7 @@
       : "";
     if (!staff()) {
       $("#app").innerHTML =
-        `<div class="intake-shell"><header class="intake-header"><div class="brand intake-wordmark"><div><strong>華都更</strong><small>PROPERTY COLLABORATION</small></div></div><a class="btn small subtle" href="https://hua-urban.com/">回華都更首頁</a></header><main id="main" class="intake-content" tabindex="-1">${notice}${content}</main><footer class="intake-footer">華都更・房地產需求登錄　｜　登錄內容僅供授權處理人員協助媒合與引薦。</footer></div>`;
+        `<div class="intake-shell"><header class="intake-header"><div class="brand intake-wordmark"><picture><source srcset="https://hua-urban.com/assets/bni-logo.webp" type="image/webp"><img class="brand-logo" src="https://hua-urban.com/assets/bni-logo.png" width="44" height="17" alt="BNI"></picture><span class="brand-divider" aria-hidden="true"></span><span class="brand-name">華都更 <span>Hua Urban+</span></span></div><a class="btn small subtle" href="https://hua-urban.com/">回華都更首頁</a></header><main id="main" class="intake-content" tabindex="-1">${notice}${content}</main><footer class="intake-footer">華都更・房地產需求登錄　｜　登錄內容僅供授權處理人員協助媒合與引薦。</footer></div>`;
       document.title =
         state.view === "receipt"
           ? "需求登錄資料｜華都更"
