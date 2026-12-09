@@ -1,11 +1,11 @@
 {
   "chapter": "華都更",
-  "preparedOn": "2026-12-03",
+  "preparedOn": "2026-12-09",
   "roster": {
     "source": "https://script.google.com/macros/s/AKfycbxDLC_mhRaLhlycnLWhRmdTdI9HU6BHQEXhdANMZL0aF0yTTrMzvxHi0u-YyHMJCP9Jzg/exec",
-    "rosterVersion": 8,
-    "contentHash": "1866ebf237f4a901fd1aded9af2fcdd7e50301362c63ac06739b7376145fd8d3",
-    "commit": "19fc4766a1e6e8acbc8410dc54f73e583ff83f30",
+    "rosterVersion": 11,
+    "contentHash": "1d56ab2e65a60d4cf7e1f30004661db8a6d0a651c3a8e205e11c0bb25876c42d",
+    "commit": "45a15aef78491625902716c8fd6a1e6b068fdc69",
     "members": 53,
     "memberNumbers": "Central memberNo; stable memberId retained separately"
   },
@@ -13,8 +13,8 @@
     "source": "https://hua-urban.com/traffic-light/data.json",
     "path": "chapter.est",
     "members": 53,
-    "range": "2026-05-26 – 2026-11-25",
-    "asOf": "2026-11-25"
+    "range": "2026-06-03 – 2026-12-02",
+    "asOf": "2026-12-02"
   },
   "training": {
     "source": "https://bni-train.autolab.cloud/explorer/",
@@ -28,14 +28,14 @@
     "localTestStorage": true
   },
   "sha256": {
-    "defaults.json": "e688d1a2669517f5e918a0b3eaf39d8a66d993488afda89e37882812bab566fc",
-    "palms.json": "1c3f00c632a7dc869861537677de42cee3fa36a6def442bd47173f7b19faa135",
-    "monthly.json": "1c7078c391714c37d020b20c1dc63035f1d2204f0b4998876f44141676ab3ce9",
+    "defaults.json": "27f8cf2cc02778bebfad6f0578e8bfa07fc381f6b8f9fcc878819da0ed15c185",
+    "palms.json": "e13014fe7f2d5389754f2ed0cf1a179dcdc8b18b16b9e647ccb36f0d3d70f02d",
+    "monthly.json": "3e58f33c96e3af98a098b6fc062ffa31d7729f2cef7aaee488ece89297b1b14f",
     "training.json": "25de5158d55935ee38630cd74c20e4093d3dd728d2e851bf570d0ccf0f8a595a"
   },
   "activities": {
     "source": "https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-TMdMfmxNdWkVkGRhdaAjESgmUZ3-eJKJ7YsOi1IS-RMxW4/exec",
-    "rows": 10,
+    "rows": 11,
     "fetchedRows": 11,
     "schedule": "Every Wednesday at 10:00 Asia/Taipei",
     "attendeeRosterAvailable": false
