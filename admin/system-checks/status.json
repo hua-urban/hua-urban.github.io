@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T05:31:33.211Z",
+  "updatedAt": "2026-12-09T17:22:04.672Z",
   "audit": {
-    "checkedAt": "2026-12-08T14:53:45.169Z",
+    "checkedAt": "2026-12-09T17:21:07.649Z",
     "status": "success",
     "projects": 17,
-    "files": 496,
+    "files": 497,
     "issues": [],
     "checks": [
       {
@@ -79,8 +79,8 @@
     {
       "name": "華都更官網",
       "status": "success",
-      "completedAt": "2026-12-08T23:19:29Z",
-      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/48185514895"
+      "completedAt": "2026-12-09T17:12:55Z",
+      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/48358725258"
     },
     {
       "name": "來賓報名",
