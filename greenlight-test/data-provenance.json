@@ -1,12 +1,12 @@
 {
   "chapter": "華都更",
-  "preparedOn": "2026-12-09",
+  "preparedOn": "2026-12-10",
   "roster": {
     "source": "https://script.google.com/macros/s/AKfycbxDLC_mhRaLhlycnLWhRmdTdI9HU6BHQEXhdANMZL0aF0yTTrMzvxHi0u-YyHMJCP9Jzg/exec",
-    "rosterVersion": 11,
-    "contentHash": "1d56ab2e65a60d4cf7e1f30004661db8a6d0a651c3a8e205e11c0bb25876c42d",
-    "commit": "45a15aef78491625902716c8fd6a1e6b068fdc69",
-    "members": 53,
+    "rosterVersion": 12,
+    "contentHash": "2eb2726a6dfdbaeaf3f7f23c86779751e09128b99a0218292ad1d1567217a9ea",
+    "commit": "f2e94f00e8d783cea47658cc0081ceb2689b26b7",
+    "members": 54,
     "memberNumbers": "Central memberNo; stable memberId retained separately"
   },
   "palms": {
@@ -28,7 +28,7 @@
     "localTestStorage": true
   },
   "sha256": {
-    "defaults.json": "27f8cf2cc02778bebfad6f0578e8bfa07fc381f6b8f9fcc878819da0ed15c185",
+    "defaults.json": "e0c1e4d381bbe45a5e4d7bfda182045868fc2959c538188370972f3e9ca8dd4d",
     "palms.json": "e13014fe7f2d5389754f2ed0cf1a179dcdc8b18b16b9e647ccb36f0d3d70f02d",
     "monthly.json": "3e58f33c96e3af98a098b6fc062ffa31d7729f2cef7aaee488ece89297b1b14f",
     "training.json": "25de5158d55935ee38630cd74c20e4093d3dd728d2e851bf570d0ccf0f8a595a"
