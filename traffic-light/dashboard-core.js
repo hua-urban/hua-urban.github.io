@@ -1168,7 +1168,7 @@ function loadSheetJS(){
   if (sheetJSPromise) return sheetJSPromise;
   sheetJSPromise = new Promise((ok, bad) => {
     const el = document.createElement('script');
-    el.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    el.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
     const timer = setTimeout(() => fail(), 20000);
     function fail(){
       clearTimeout(timer); el.remove(); sheetJSPromise = null;
