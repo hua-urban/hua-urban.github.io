@@ -2367,10 +2367,12 @@ function tfCardHTML(x){
   var _typeKey = tfTag(x.title);
   var _typeDisp = tfTagLabel(_typeKey); // FIX4: 顯示中文 label
   var creditBadge = (x.credit || x['學分']) ?
-    '<span class="tf-credit">' + (x.credit||x['學分']) + ' 學分</span>' : '';
-  return '<a class="tf-card" href="'+(x.link||'#')+(x.link?'?openExternalBrowser=1':'')+'" target="_blank" rel="noopener">'
+    '<span class="tf-credit">' + acEsc(x.credit||x['學分']) + ' 學分</span>' : '';
+  // 資料來自 GAS 抓的官網內容（第三方），組 HTML 前一律跳脫；連結只收 http(s)
+  var link = /^https?:\/\//i.test(String(x.link||'')) ? acEsc(x.link)+'?openExternalBrowser=1' : '#';
+  return '<a class="tf-card" href="'+link+'" target="_blank" rel="noopener">'
     + dateBlock
-    + '<div class="tf-body"><div class="tf-title">'+x.title+'</div>'
+    + '<div class="tf-body"><div class="tf-title">'+acEsc(x.title)+'</div>'
     + '<div class="tf-meta"><span class="tf-tag">'+_typeDisp+'</span>'+tfModeBadge(x.mode)+(creditBadge?creditBadge:'')+'</div></div>'
     + '<svg class="tf-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>'
     + '</a>';
