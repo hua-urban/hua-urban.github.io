@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T08:21:50.445Z",
+  "updatedAt": "2026-12-10T12:50:16.768Z",
   "audit": {
     "checkedAt": "2026-12-09T17:21:07.649Z",
     "status": "success",
@@ -43,8 +43,8 @@
     {
       "name": "產業鏈分組",
       "status": "success",
-      "completedAt": "2026-12-02T09:44:13Z",
-      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/46853964759"
+      "completedAt": "2026-12-10T12:10:52Z",
+      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/48542863569"
     },
     {
       "name": "培訓進度回報",
