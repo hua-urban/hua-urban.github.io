@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T18:56:06.015Z",
+  "updatedAt": "2026-12-10T18:56:37.785Z",
   "audit": {
-    "checkedAt": "2026-12-10T18:55:04.147Z",
+    "checkedAt": "2026-12-10T18:56:13Z",
     "status": "failed",
     "projects": 17,
     "files": 509,
+    "checks": [],
     "issues": [
       {
-        "service": "training",
-        "reason": "檢查未完成，請查看執行紀錄"
+        "service": "完整跨專案核對",
+        "reason": "最近一次完整核對未成功，請查看排程執行紀錄"
       }
-    ],
-    "checks": []
+    ]
   },
   "services": [
     {
@@ -120,6 +120,6 @@
   ],
   "notification": {
     "status": "accepted",
-    "key": "backend-contract-c490f572a2f0b453"
+    "key": "backend-contract-e5f9ce52d2c5a19c"
   }
 }
