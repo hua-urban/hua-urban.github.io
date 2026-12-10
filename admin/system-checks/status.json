@@ -1,19 +1,18 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T12:50:16.768Z",
+  "updatedAt": "2026-12-10T18:56:06.015Z",
   "audit": {
-    "checkedAt": "2026-12-09T17:21:07.649Z",
-    "status": "success",
+    "checkedAt": "2026-12-10T18:55:04.147Z",
+    "status": "failed",
     "projects": 17,
-    "files": 497,
-    "issues": [],
-    "checks": [
+    "files": 509,
+    "issues": [
       {
         "service": "training",
-        "status": "ok",
-        "members": 53
+        "reason": "檢查未完成，請查看執行紀錄"
       }
-    ]
+    ],
+    "checks": []
   },
   "services": [
     {
@@ -43,8 +42,8 @@
     {
       "name": "產業鏈分組",
       "status": "success",
-      "completedAt": "2026-12-10T12:10:52Z",
-      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/48542863569"
+      "completedAt": "2026-12-10T18:26:54Z",
+      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/48616271565"
     },
     {
       "name": "培訓進度回報",
@@ -121,6 +120,6 @@
   ],
   "notification": {
     "status": "accepted",
-    "key": "backend-contract-f8f2d508fbfebe87"
+    "key": "backend-contract-c490f572a2f0b453"
   }
 }
