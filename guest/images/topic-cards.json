@@ -2,13 +2,13 @@
   "designId": "DAHIJ-tcWYM",
   "meetingDate": "2026-12-16",
   "exportMethod": "Canva REST API original PDF",
-  "publishedAt": "2026-12-10T10:38:52.258659+08:00",
-  "pdfSha256": "076737256ca9a880c6a9185434410b4e05e7259672b7873dea5c00908823a155",
+  "publishedAt": "2026-12-11T13:32:22.540269+08:00",
+  "pdfSha256": "296aebcff41db3a314fc8833a93d48822421a970e88ab2fe2bd7813a79a275ad",
   "cards": [
     {
       "page": 60,
-      "url": "images/topic-card-2026-12-16-1-f92c51b283a5.png",
-      "sha256": "f92c51b283a5b1257911b9922f6bab6d83773a345df39ca675929e49e540e6c6"
+      "url": "images/topic-card-2026-12-16-1-3a274d3bbd19.png",
+      "sha256": "3a274d3bbd19f82718f0c31062332d812decb57107ddd383118002773c5dcf9a"
     },
     {
       "page": 61,
