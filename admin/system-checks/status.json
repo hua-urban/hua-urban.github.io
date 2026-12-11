@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T21:16:17.291Z",
+  "updatedAt": "2026-12-11T01:42:10.339Z",
   "audit": {
     "checkedAt": "2026-12-10T18:56:13Z",
     "status": "failed",
@@ -24,8 +24,8 @@
     {
       "name": "晨光抽獎",
       "status": "success",
-      "completedAt": "2026-12-01T10:55:07Z",
-      "url": "https://github.com/hua-urban/bni-lottery/actions/runs/46631307250"
+      "completedAt": "2026-12-10T23:37:05Z",
+      "url": "https://github.com/hua-urban/bni-lottery/actions/runs/48674052150"
     },
     {
       "name": "總簡報與排程",
@@ -42,8 +42,8 @@
     {
       "name": "產業鏈分組",
       "status": "success",
-      "completedAt": "2026-12-10T18:26:54Z",
-      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/48616271565"
+      "completedAt": "2026-12-10T23:40:51Z",
+      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/48674654701"
     },
     {
       "name": "培訓進度回報",
@@ -78,8 +78,8 @@
     {
       "name": "華都更官網",
       "status": "failed",
-      "completedAt": "2026-12-10T02:40:34Z",
-      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/48458339095"
+      "completedAt": "2026-12-10T23:03:42Z",
+      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/48668620115"
     },
     {
       "name": "來賓報名",
