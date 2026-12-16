@@ -1,11 +1,11 @@
 {
   "chapter": "華都更",
-  "preparedOn": "2026-12-10",
+  "preparedOn": "2026-12-16",
   "roster": {
     "source": "https://script.google.com/macros/s/AKfycbxDLC_mhRaLhlycnLWhRmdTdI9HU6BHQEXhdANMZL0aF0yTTrMzvxHi0u-YyHMJCP9Jzg/exec",
     "rosterVersion": 12,
-    "contentHash": "2eb2726a6dfdbaeaf3f7f23c86779751e09128b99a0218292ad1d1567217a9ea",
-    "commit": "f2e94f00e8d783cea47658cc0081ceb2689b26b7",
+    "contentHash": "9584c2687dfc44b6fb267e96748509b1b25c7cf6bf0bc761f36fee4930695bb7",
+    "commit": "4467549006686285d27e04f1cbb1ee39aae19d26",
     "members": 54,
     "memberNumbers": "Central memberNo; stable memberId retained separately"
   },
@@ -13,8 +13,8 @@
     "source": "https://hua-urban.com/traffic-light/data.json",
     "path": "chapter.est",
     "members": 53,
-    "range": "2026-06-03 – 2026-12-02",
-    "asOf": "2026-12-02"
+    "range": "2026-06-10 – 2026-12-09",
+    "asOf": "2026-12-09"
   },
   "training": {
     "source": "https://bni-train.autolab.cloud/explorer/",
@@ -28,14 +28,14 @@
     "localTestStorage": true
   },
   "sha256": {
-    "defaults.json": "e0c1e4d381bbe45a5e4d7bfda182045868fc2959c538188370972f3e9ca8dd4d",
-    "palms.json": "e13014fe7f2d5389754f2ed0cf1a179dcdc8b18b16b9e647ccb36f0d3d70f02d",
+    "defaults.json": "3f0bec0982323019524d5e8dee06c5bc394e2b11f5cd39d62c45e02782d7743a",
+    "palms.json": "e79cce3eb44db46b01417bd78cc9f201ec9d1d4f6c012586c0ea7f1f89b76c43",
     "monthly.json": "3e58f33c96e3af98a098b6fc062ffa31d7729f2cef7aaee488ece89297b1b14f",
     "training.json": "25de5158d55935ee38630cd74c20e4093d3dd728d2e851bf570d0ccf0f8a595a"
   },
   "activities": {
     "source": "https://script.google.com/macros/s/AKfycbyCL7tHMfIkHHAhL0WDX-TMdMfmxNdWkVkGRhdaAjESgmUZ3-eJKJ7YsOi1IS-RMxW4/exec",
-    "rows": 11,
+    "rows": 10,
     "fetchedRows": 11,
     "schedule": "Every Wednesday at 10:00 Asia/Taipei",
     "attendeeRosterAvailable": false
