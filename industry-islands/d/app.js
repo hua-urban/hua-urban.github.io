@@ -1,5 +1,5 @@
 import {FAN_PRODUCTS} from './ventilation-campus.js?v=fan-finish2';
-import { topics, scenarios } from './data.js?v=roster-20261113-all';
+import { topics, scenarios } from './data.js?v=roster-20261217';
 const $ = (s) => document.querySelector(s);
 const byId = (id) => topics.find(t => t.id === id);
 const requestedTopic = new URL(location.href).searchParams.get('topic');
