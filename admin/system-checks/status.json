@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T10:32:32.392Z",
+  "updatedAt": "2026-12-17T13:41:28.874Z",
   "audit": {
     "checkedAt": "2026-12-17T10:31:40.250Z",
     "status": "success",
@@ -37,14 +37,14 @@
     {
       "name": "PowerTeam接龍",
       "status": "success",
-      "completedAt": "2026-11-06T07:40:23Z",
-      "url": "https://github.com/hua-urban/bni-powerteam/actions/runs/42182388578"
+      "completedAt": "2026-12-17T12:41:14Z",
+      "url": "https://github.com/hua-urban/bni-powerteam/actions/runs/50055178602"
     },
     {
       "name": "產業鏈分組",
       "status": "success",
-      "completedAt": "2026-12-10T23:40:51Z",
-      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/48674654701"
+      "completedAt": "2026-12-17T13:20:39Z",
+      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/50062469835"
     },
     {
       "name": "培訓進度回報",
@@ -61,8 +61,8 @@
     {
       "name": "E組九宮格",
       "status": "success",
-      "completedAt": "2026-12-11T15:18:56Z",
-      "url": "https://github.com/hua-urban/e-team-grid/actions/runs/48812075688"
+      "completedAt": "2026-12-17T12:39:17Z",
+      "url": "https://github.com/hua-urban/e-team-grid/actions/runs/50054827518"
     },
     {
       "name": "追綠光",
@@ -79,8 +79,8 @@
     {
       "name": "華都更官網",
       "status": "success",
-      "completedAt": "2026-12-17T05:10:52Z",
-      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/49981502914"
+      "completedAt": "2026-12-17T13:20:42Z",
+      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/50062461830"
     },
     {
       "name": "來賓報名",
@@ -115,8 +115,8 @@
     {
       "name": "產業群島",
       "status": "success",
-      "completedAt": "2026-11-12T09:30:47Z",
-      "url": "https://github.com/hua-urban/industry-archipelago-lab/actions/runs/43192080475"
+      "completedAt": "2026-12-17T12:41:18Z",
+      "url": "https://github.com/hua-urban/industry-archipelago-lab/actions/runs/50055171465"
     }
   ],
   "notification": {
