@@ -4,7 +4,7 @@ export const sites={
  b:{name:'B組・老屋現金流升級鏈',url:'https://hua-urban.com/industry-islands/b/'},
  c:{name:'C組・高齡安居 × 資產傳承鏈',url:'https://hua-urban.com/industry-islands/c/'},
  d:{name:'D組・商用空間產業鏈',url:'https://hua-urban.com/industry-islands/d/'},
- e:{name:'E組・房產客戶成長鏈',url:'https://hua-urban.com/industry-islands/e/'}
+ e:{name:'E組・房產金融Ｘ品牌經營鏈',url:'https://hua-urban.com/industry-islands/e/'}
 };
 export const routes=[
  {name:'家庭資產與風險盤點',c:'finance',e:'finance',desc:'從退休與傳承需求，接到生活風險與財務問題的整理。'},
