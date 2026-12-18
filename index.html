@@ -335,32 +335,25 @@ a{text-decoration:none;color:inherit}
 .powerteam{background:var(--gray-900);padding:64px 0}
 .powerteam .sec-head h2{color:#fff}
 .powerteam .sec-head p{color:rgba(255,255,255,.5)}
-.chains{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.chain{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-lg);padding:24px;transition:all .2s;cursor:pointer}
-.chain:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.chain-badge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--r-sm);font-size:13px;font-weight:800;margin-bottom:14px}
-.ca .chain-badge{background:rgba(207,32,48,.2);color:#E8404F}
+.chain-badge{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--r-sm);font-size:15px;font-weight:800}
+.ca .chain-badge{background:rgba(207,32,48,.2);color:#ff8590}
 .cb .chain-badge{background:rgba(184,150,62,.2);color:#D4AF5A}
 .cc .chain-badge{background:rgba(99,179,237,.15);color:#63B3ED}
 .cd .chain-badge{background:rgba(104,211,145,.15);color:#68D391}
 .ce .chain-badge{background:rgba(214,158,46,.15);color:#ECC94B}
-.chain-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;line-height:1.3}
-.chain-desc{font-size:13px;color:rgba(255,255,255,.5);line-height:1.6;margin-bottom:16px}
-.chain-meta{font-size:12px;color:rgba(255,255,255,.45);line-height:1.5}
-.chain-meta strong{color:rgba(255,255,255,.75);font-weight:600}
-/* .chain-rotation-note 卡片小字（2026-07-03 建、2026-07-10 移除）：SCHEDULE_DISP_7K2Q9M 二次修正時
-   已整段拿掉 HTML div＋JS 填字，跟對照表／下次組聚重複；規則同步刪除，DOM 已無此 class 可用 */
-
-/* 五組固定組聚時段對照表（SCHEDULE_DISP_7K2Q9M，2026-07-10）：內容由共用試算表 Groups 分頁讀取，樣式配 Power Team 深色區塊 */
 .schedule-tbl-wrap{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-lg);overflow:hidden;margin-bottom:28px}
 .schedule-tbl{width:100%;border-collapse:collapse}
 .schedule-tbl th{background:rgba(255,255,255,.06);padding:12px 18px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.1)}
 .schedule-tbl td{padding:13px 18px;font-size:13px;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
 .schedule-tbl tr:last-child td{border-bottom:none}
 .schedule-tbl tbody tr:hover td{background:rgba(255,255,255,.06)}
-.schedule-tbl td.stbl-group{font-weight:800;color:var(--red-light)}
-.schedule-tbl-loading{color:rgba(255,255,255,.4);text-align:center}
-.schedule-tbl-foot{font-size:11px;color:rgba(255,255,255,.35);padding:10px 18px;border-top:1px solid rgba(255,255,255,.06)}
+.schedule-tbl .stbl-name{font-size:15px;font-weight:700;color:white}
+.schedule-tbl th:last-child,.pt-zoom-action{text-align:center}
+.pt-zoom-action .btn{font-size:14px;padding:9px 16px;min-height:44px;white-space:nowrap;justify-content:center}
+.pt-links{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.pt-links .btn{border:1px solid #69717c;color:#fff;justify-content:center;min-height:44px;white-space:normal;text-align:center}
+.pt-links .btn:hover{background:#343b46}
+.schedule-tbl-foot{font-size:13px;color:#c3cad3;padding:10px 18px;border-top:1px solid rgba(255,255,255,.06)}
 
 /* ── ZOOM SECTION ── */
 .zoom-sec{background:linear-gradient(135deg,var(--red-dark) 0%,var(--red) 55%,#E0303F 100%);padding:64px 0;position:relative;overflow:hidden}
@@ -507,7 +500,6 @@ tr.hidden{display:none}
 
 /* ── RWD ── */
 @media(max-width:1024px){
-  .chains{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:960px){
   .nav-list{display:none}.hamburger{display:flex}
@@ -527,23 +519,27 @@ tr.hidden{display:none}
   .feat-event{grid-template-columns:1fr}
   .feat-side{min-width:unset;padding:20px;flex-direction:row;gap:16px}
   .date-big{font-size:32px}
-  .chains{grid-template-columns:1fr 1fr!important}
   th:nth-child(1),td:nth-child(1){display:none}
   td{padding:12px 14px}
   .footer-inner{grid-template-columns:1fr;gap:32px}
   .f-bottom{flex-direction:column;align-items:flex-start}
-  /* SCHEDULE_DISP_7K2Q9M：對照表窄螢幕改卡片堆疊，避免橫向溢出／被上面 nth-child(1) 規則誤砍組別欄
-     （同一 media block 內、source order 較後，蓋過前面的 th:nth-child(1),td:nth-child(1){display:none}） */
+}
+@media(max-width:900px){
   .schedule-tbl thead{display:none}
-  .schedule-tbl,.schedule-tbl tbody,.schedule-tbl tr,.schedule-tbl td{display:block;width:100%}
-  .schedule-tbl tr{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
-  .schedule-tbl tr:last-child{border-bottom:none}
-  .schedule-tbl td{padding:3px 0;border-bottom:none}
-  .schedule-tbl td::before{content:attr(data-label);display:inline-block;min-width:64px;font-size:11px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.06em}
+  .schedule-tbl,.schedule-tbl tbody{display:block;width:100%}
+  .schedule-tbl tr{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:6px 10px;padding:16px;border-bottom:1px solid #414751}
+  .schedule-tbl tr:last-child{border-bottom:0}
+  .schedule-tbl tr td{display:block;grid-column:1/-1;padding:0;border:0;overflow-wrap:anywhere}
+  .schedule-tbl tr .stbl-group{grid-column:1}
+  .schedule-tbl tr .stbl-name{grid-column:2;font-size:16px;line-height:1.45}
+  .schedule-tbl tr td[data-label]{display:grid;grid-template-columns:4.4em minmax(0,1fr);font-size:14px;line-height:1.6}
+  .schedule-tbl td[data-label]::before{content:attr(data-label);color:#bbc4cf}
+  .pt-zoom-action .btn{width:100%;margin-top:5px}
+  .pt-links .btn{width:100%;padding:10px}
+  .schedule-tbl tbody tr:hover td{background:transparent}
 }
 @media(max-width:480px){
   .hero-title{font-size:24px}
-  .chains{grid-template-columns:1fr!important}
   .stat-num{font-size:22px}
   .cal-row{grid-template-columns:1fr;gap:8px}
   .cal-date-col{flex-direction:row;align-items:baseline;gap:6px}
@@ -1716,69 +1712,53 @@ section[id]{scroll-margin-top:68px}
       <h2>Power Team 產業鏈組聚</h2>
       <p>五條核心鏈 · 跨業整合 · 推薦共同發展</p>
     </div>
-    <!-- 五組固定組聚時段對照表（SCHEDULE_DISP_7K2Q9M，2026-07-10）：組別｜產業鏈｜召集人｜固定時段，
-         內容由 assets/site-content.js 讀取共用試算表 Groups 分頁，勿手改本表格文字 -->
+    <!-- 共用試算表更新組名、召集人及時段。固定 Zoom 連結依組別保留。 -->
     <div class="schedule-tbl-wrap">
-      <table class="schedule-tbl">
-        <thead><tr><th>組別</th><th>產業鏈</th><th>召集人</th><th>固定時段</th></tr></thead>
+      <table class="schedule-tbl" aria-label="各組組聚時間與 Zoom 入口">
+        <thead><tr><th scope="col">組別</th><th scope="col">產業鏈</th><th scope="col">召集人</th><th scope="col">組聚時間</th><th scope="col">線上組聚</th></tr></thead>
         <tbody id="scheduleTblBody">
-          <tr><td colspan="4" class="schedule-tbl-loading">載入中…</td></tr>
+          <tr data-chain="A" class="ca">
+            <td class="stbl-group"><span class="chain-badge">A</span></td>
+            <td class="stbl-name">地主改建整合鏈</td>
+            <td class="stbl-leader" data-label="召集人">柳慧燕</td>
+            <td class="stbl-time" data-label="組聚時間">載入中…</td>
+            <td class="pt-zoom-action"><a class="btn btn-primary" href="https://us06web.zoom.us/j/86208243775?pwd=Oekbj2Vs1HaMtvZV9ytRnVHAk5kYgo.1" target="_blank" rel="noopener noreferrer">加入 A 組 Zoom</a></td>
+          </tr>
+          <tr data-chain="B" class="cb">
+            <td class="stbl-group"><span class="chain-badge">B</span></td>
+            <td class="stbl-name">老屋現金流升級鏈</td>
+            <td class="stbl-leader" data-label="召集人">陳靖薇</td>
+            <td class="stbl-time" data-label="組聚時間">載入中…</td>
+            <td class="pt-zoom-action"><a class="btn btn-primary" href="https://us06web.zoom.us/j/86989865620?pwd=JRpwqanZujG6DGZqIO9pmnlG4BUyRO.1" target="_blank" rel="noopener noreferrer">加入 B 組 Zoom</a></td>
+          </tr>
+          <tr data-chain="C" class="cc">
+            <td class="stbl-group"><span class="chain-badge">C</span></td>
+            <td class="stbl-name">高齡安居 × 資產傳承產業鏈</td>
+            <td class="stbl-leader" data-label="召集人">王春雄 Jayson</td>
+            <td class="stbl-time" data-label="組聚時間">載入中…</td>
+            <td class="pt-zoom-action"><a class="btn btn-primary" href="https://us06web.zoom.us/j/82326849598?pwd=z1rGYPxzTdmGJzgt48QkcKPmqHMAbc.1" target="_blank" rel="noopener noreferrer">加入 C 組 Zoom</a></td>
+          </tr>
+          <tr data-chain="D" class="cd">
+            <td class="stbl-group"><span class="chain-badge">D</span></td>
+            <td class="stbl-name">商用不動產升級鏈</td>
+            <td class="stbl-leader" data-label="召集人">陳向柔 Naomi</td>
+            <td class="stbl-time" data-label="組聚時間">載入中…</td>
+            <td class="pt-zoom-action"><a class="btn btn-primary" href="https://us06web.zoom.us/j/87971125507?pwd=NboluBsZoW6qg3sKvbLeApqe2zOebA.1" target="_blank" rel="noopener noreferrer">加入 D 組 Zoom</a></td>
+          </tr>
+          <tr data-chain="E" class="ce">
+            <td class="stbl-group"><span class="chain-badge">E</span></td>
+            <td class="stbl-name">房產金融Ｘ品牌經營鏈</td>
+            <td class="stbl-leader" data-label="召集人">洪嘉璿（左左）</td>
+            <td class="stbl-time" data-label="組聚時間">載入中…</td>
+            <td class="pt-zoom-action"><a class="btn btn-primary" href="https://us06web.zoom.us/j/89970343289?pwd=aJg6SeEal8boxxW3lrKyjgza29Bf4C.1" target="_blank" rel="noopener noreferrer">加入 E 組 Zoom</a></td>
+          </tr>
         </tbody>
       </table>
-      <div class="schedule-tbl-foot">＊每月第 5 週（如有）五組皆休會；實際異動以分會 LINE 群公告為準。 各組使用固定 Zoom 連結，點選各組的 Zoom 按鈕即可加入。</div>
-      <div style="text-align:center;margin-top:18px">
-        <a href="/bni-pt-groups/" class="btn btn-primary" style="font-size:15px;padding:13px 30px">查看全部成員分組名單 →</a>
-        <a href="/industry-islands/" class="btn btn-primary" style="font-size:15px;padding:13px 30px;margin:8px">探索產業群島・跨組協作 →</a>
-      </div>
+      <div class="schedule-tbl-foot">每月第 5 週各組休會，時間異動以分會 LINE 群公告為準。</div>
     </div>
-    <div class="chains" id="chainsContainer">
-      <div class="chain ca">
-        <div class="chain-badge">A</div>
-        <div class="chain-name">A 地主改建整合鏈</div>
-        <!-- 第 6 項：移除「地點：Zoom」重複行，下次組聚那行已含時段 -->
-        <div class="chain-meta">
-          <div><strong>召集人：</strong>柳慧燕</div>
-          <div><strong>組聚時間：</strong><span class="chain-next" data-chain="A">載入中…</span></div>
-          <div class="pt-zoom-action" style="margin-top:12px"><a class="btn btn-primary" href="https://us06web.zoom.us/j/86208243775?pwd=Oekbj2Vs1HaMtvZV9ytRnVHAk5kYgo.1" target="_blank" rel="noopener noreferrer">加入 A 組 Zoom</a></div>
-          <!-- SCHEDULE_DISP_7K2Q9M：2026-07-10 移除卡片 rotation-note 小字（與上方對照表＋本行下次組聚重複，Joan 反饋）-->
-        </div>
-      </div>
-      <div class="chain cb">
-        <div class="chain-badge">B</div>
-        <div class="chain-name">B 老屋現金流升級鏈</div>
-        <div class="chain-meta">
-          <div><strong>召集人：</strong>陳靖薇</div>
-          <div><strong>組聚時間：</strong><span class="chain-next" data-chain="B">載入中…</span></div>
-          <div class="pt-zoom-action" style="margin-top:12px"><a class="btn btn-primary" href="https://us06web.zoom.us/j/86989865620?pwd=JRpwqanZujG6DGZqIO9pmnlG4BUyRO.1" target="_blank" rel="noopener noreferrer">加入 B 組 Zoom</a></div>
-        </div>
-      </div>
-      <div class="chain cc">
-        <div class="chain-badge">C</div>
-        <div class="chain-name">C 高齡安居 × 資產傳承產業鏈</div>
-        <div class="chain-meta">
-          <div><strong>召集人：</strong>王春雄 Jayson</div>
-          <div><strong>組聚時間：</strong><span class="chain-next" data-chain="C">載入中…</span></div>
-          <div class="pt-zoom-action" style="margin-top:12px"><a class="btn btn-primary" href="https://us06web.zoom.us/j/82326849598?pwd=z1rGYPxzTdmGJzgt48QkcKPmqHMAbc.1" target="_blank" rel="noopener noreferrer">加入 C 組 Zoom</a></div>
-        </div>
-      </div>
-      <div class="chain cd">
-        <div class="chain-badge">D</div>
-        <div class="chain-name">D 商用不動產升級鏈</div>
-        <div class="chain-meta">
-          <div><strong>召集人：</strong>陳向柔 Naomi</div>
-          <div><strong>組聚時間：</strong><span class="chain-next" data-chain="D">載入中…</span></div>
-          <div class="pt-zoom-action" style="margin-top:12px"><a class="btn btn-primary" href="https://us06web.zoom.us/j/87971125507?pwd=NboluBsZoW6qg3sKvbLeApqe2zOebA.1" target="_blank" rel="noopener noreferrer">加入 D 組 Zoom</a></div>
-        </div>
-      </div>
-      <div class="chain ce">
-        <div class="chain-badge">E</div>
-        <div class="chain-name">E 房產金融Ｘ品牌經營鏈</div>
-        <div class="chain-meta">
-          <div><strong>召集人：</strong>洪嘉璿（左左）</div>
-          <div><strong>組聚時間：</strong><span class="chain-next" data-chain="E">載入中…</span></div>
-          <div class="pt-zoom-action" style="margin-top:12px"><a class="btn btn-primary" href="https://us06web.zoom.us/j/89970343289?pwd=aJg6SeEal8boxxW3lrKyjgza29Bf4C.1" target="_blank" rel="noopener noreferrer">加入 E 組 Zoom</a></div>
-        </div>
-      </div>
+    <div class="pt-links">
+      <a href="/bni-pt-groups/" class="btn">查看全部成員分組名單 →</a>
+      <a href="/industry-islands/" class="btn">探索產業群島・跨組協作 →</a>
     </div>
     <div class="admin-edit" style="margin-top:24px">
       <a href="https://docs.google.com/spreadsheets/d/1R2c8iepRkyIviyuu0j5DpqF9r73dUOzRl_RtZQ5T0b0/edit#gid=1971143338" target="_blank" rel="noopener" style="color:#f1e5cd">
@@ -2771,11 +2751,10 @@ window.renderRosterRoles();
   });
 })();
 </script>
-<script src="/assets/site-content.js?v=20261105"></script>
+<script src="/assets/site-content.js?v=20261218"></script>
 <script>
 HuaSiteContent.load().then(function(data){HuaSiteContent.applyHome(data,document);}).catch(function(){
-  var body=document.getElementById('scheduleTblBody');if(body){var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='組聚時間暫時無法讀取，請至產業鏈分組頁確認。';tr.appendChild(td);body.replaceChildren(tr);}
-  document.querySelectorAll('.chain-next').forEach(function(node){node.textContent='請至產業鏈分組頁確認';});
+  document.querySelectorAll('#scheduleTblBody .stbl-time').forEach(function(node){node.textContent='請至產業鏈分組頁確認';});
 });
 </script>
 </body>

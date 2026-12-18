@@ -40,8 +40,14 @@
     doc.querySelectorAll('[data-site-copy]').forEach(function(node){var key=node.getAttribute('data-site-copy');if(Object.prototype.hasOwnProperty.call(data.content,key)){node.textContent=data.content[key];node.style.whiteSpace='pre-line';}});
     var banner=doc.getElementById('siteAnnouncement');
     if(banner){var title=data.content['home.announcement.title']||'',body=data.content['home.announcement.body']||'';banner.hidden=!title.trim()&&!body.trim();banner.querySelector('h2').textContent=title;banner.querySelector('p').textContent=body;}
-    var table=doc.getElementById('scheduleTblBody');if(table){var rows=data.groups.map(function(g){var tr=doc.createElement('tr');[g.code,g.name,g.leader,g.schedule||'待補'].forEach(function(text,i){var td=doc.createElement('td');td.setAttribute('data-label',['組別','產業鏈','召集人','固定時段'][i]);if(i===0)td.className='stbl-group';td.textContent=text;tr.appendChild(td);});return tr;});table.replaceChildren.apply(table,rows);}
-    data.groups.forEach(function(g){var next=doc.querySelector('.chain-next[data-chain="'+g.code+'"]');if(!next)return;next.textContent=g.schedule||'待補';var card=next.closest('.chain');card.querySelector('.chain-name').textContent=g.code+' '+g.name;var first=card.querySelector('.chain-meta > div'),label=doc.createElement('strong');label.textContent='召集人：';first.replaceChildren(label,doc.createTextNode(g.leader));});
+    var table=doc.getElementById('scheduleTblBody');
+    if(table)data.groups.forEach(function(g){
+      var row=table.querySelector('tr[data-chain="'+g.code+'"]');
+      if(!row)return;
+      row.querySelector('.stbl-name').textContent=g.name;
+      row.querySelector('.stbl-leader').textContent=g.leader;
+      row.querySelector('.stbl-time').textContent=g.schedule||'待補';
+    });
     var base='https://hua-urban.com';doc.querySelectorAll('a[href]').forEach(function(a){
       var id=a.getAttribute('data-site-service');if(!id){try{var href=new URL(a.getAttribute('href'),base+'/').href;Object.keys(DEFAULTS).some(function(k){if(new URL(DEFAULTS[k],base).href===href){id=k;return true;}return false;});}catch(e){}}
       var s=data.services.find(function(s){return s.id===id;});if(!s)return;if(!s.enabled){a.hidden=true;return;}a.setAttribute('href',s.url);a.hidden=false;
