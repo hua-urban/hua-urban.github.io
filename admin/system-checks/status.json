@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T17:33:29.994Z",
+  "updatedAt": "2026-12-20T08:18:56.354Z",
   "audit": {
     "checkedAt": "2026-12-19T09:37:59.716Z",
     "status": "success",
@@ -37,14 +37,14 @@
     {
       "name": "PowerTeam接龍",
       "status": "success",
-      "completedAt": "2026-12-17T12:41:14Z",
-      "url": "https://github.com/hua-urban/bni-powerteam/actions/runs/50055178602"
+      "completedAt": "2026-12-20T05:13:56Z",
+      "url": "https://github.com/hua-urban/bni-powerteam/actions/runs/50584807292"
     },
     {
       "name": "產業鏈分組",
       "status": "success",
-      "completedAt": "2026-12-17T13:20:39Z",
-      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/50062469835"
+      "completedAt": "2026-12-20T05:11:05Z",
+      "url": "https://github.com/hua-urban/bni-pt-groups/actions/runs/50584519622"
     },
     {
       "name": "培訓進度回報",
@@ -79,8 +79,8 @@
     {
       "name": "華都更官網",
       "status": "success",
-      "completedAt": "2026-12-19T16:45:30Z",
-      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/50512849580"
+      "completedAt": "2026-12-20T04:15:03Z",
+      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/50579717222"
     },
     {
       "name": "來賓報名",
