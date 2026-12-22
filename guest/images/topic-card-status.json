@@ -1,12 +1,12 @@
 {
-  "checkedAt": "2026-12-22T13:59:29.824877+08:00",
+  "checkedAt": "2026-12-23T02:56:42.933641+08:00",
   "targetDate": "2026-12-23",
   "source": "Canva REST API original PDF",
-  "scannedPages": 63,
+  "scannedPages": 67,
   "state": "ready",
   "pages": [
-    62,
-    63
+    64,
+    65
   ],
   "message": "原始 PDF 與圖片驗證完成"
 }
