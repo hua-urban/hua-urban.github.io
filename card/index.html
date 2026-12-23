@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4f5f7">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="從都市更新、老屋活化到跨業引薦，看看華都更分會的五條產業鏈、近期活動與來賓體驗。">
+<title>BNI 華都更分會｜六張電子名片・測試版</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1a2735;--muted:#586674;--green:#b12036;--paper:#f4f5f7;--line:#dce0e6;--width:min(390px,82vw);--step:calc(var(--width) + 12px);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper);font-size:16px}
+body,h1,h2,p{margin:0}
+body{min-height:100svh}
+button,a,input,textarea{font:inherit;color:inherit}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button{border:none;background:none;padding:0}
+button:disabled{cursor:default;opacity:.56}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #d67a35;outline-offset:3px}
+[hidden]{display:none!important}
+.bar,.tools,.btn,.nav,.dots,.counter,.row,.heading,.group,.cardHeading{display:flex;align-items:center}
+.bar{justify-content:space-between;padding:18px clamp(18px,5vw,88px);border-bottom:1px solid var(--line);gap:8px}
+
+
+.chapter{font-size:20px;font-weight:600;white-space:nowrap}.tools{gap:10px}
+.btn,.circle{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:0 17px;border-radius:30px;font-weight:600;font-size:15px;transition:background .2s,transform .2s}
+.btn:hover,.circle:hover,.cta:hover{filter:brightness(.95)}
+.btn:active,.circle:active{transform:translateY(1px)}
+.btn svg,.circle svg,.cta svg,.row svg{height:19px;width:19px;flex:none}
+.outline,.circle{border:1px solid #bfcbc2;background:#ffffff}
+.primary{color:white;background:var(--green)}
+.circle{width:46px;height:46px;padding:0;flex:none}
+.circle svg{height:22px;width:22px}
+main{padding:clamp(20px,5.7vh,72px) 0 28px;display:grid;justify-items:center;gap:22px}
+.counter{gap:11px;font-size:14px;font-weight:600;letter-spacing:.05em}
+.counter b{font-size:16px;font-variant-numeric:tabular-nums}
+.counter i{height:12px;border-left:1px solid #9fada6}
+.counter span{color:var(--muted);font-weight:500}
+.stage{width:100%;display:grid;grid-template-columns:var(--width);justify-content:center;overflow:clip;padding:16px 0 34px;margin:-16px 0 -34px;touch-action:pan-y pinch-zoom;user-select:none;isolation:isolate;cursor:grab}
+.stage:active{cursor:grabbing}
+.card{overflow:hidden;grid-area:1/1;width:var(--width);border-radius:24px;box-shadow:0 14px 30px -12px #133b302e,0 2px 5px #122b2612;background:#ffffff;display:flex;flex-direction:column;overflow-wrap:anywhere;transition:transform .38s cubic-bezier(.2,.74,.27,1),opacity .3s;transform:translateX(calc(var(--offset) * var(--step) + var(--drag,0px))) scale(.89);opacity:.68;cursor:pointer}
+.card:not(.active) *{pointer-events:none}
+.card.active{opacity:1;z-index:2;cursor:inherit;transform:translateX(var(--drag,0px))}
+.card.far{opacity:0;pointer-events:none;visibility:hidden;transition:none}
+.stage.drag .card{transition:none}
+.art{overflow:hidden;position:relative;background:#f3e7cf}
+.art svg{display:block;width:100%}
+
+.content{padding:25px 28px 27px;display:flex;flex-direction:column;flex:1;align-items:stretch}
+.cardHeading{justify-content:space-between;gap:8px;color:var(--tone);font-size:14px;letter-spacing:.12em;font-weight:650;margin-bottom:9px}
+.cardHeading:after{content:"";background:currentColor;width:26px;height:2px;opacity:.7}
+.card h2{font-family:"Songti TC","Noto Serif TC",serif;font-size:clamp(24px,6.8vw,33px);line-height:1.28;letter-spacing:.035em}
+.sub{font-size:15px;color:var(--tone);font-weight:600;line-height:1.55;margin-top:5px}
+.desc{font-size:16px;line-height:1.75;white-space:pre-line;color:#44515d;margin:17px 0 23px;flex:1}
+.cta{display:flex;align-items:center;justify-content:center;background:var(--tone);color:white;min-height:48px;padding:11px 18px;border-radius:13px;font-weight:600;gap:10px;cursor:pointer}
+.nav{position:relative;gap:20px;justify-content:center}
+.dots{gap:0}
+.dot{display:grid;place-items:center;width:26px;height:44px}
+.dot:after{content:"";display:block;width:8px;height:8px;border-radius:7px;background:#bec6d1}
+.dot[aria-current=true]:after{background:var(--green);width:22px}
+.hint{font-size:13px;color:var(--muted);text-align:center;line-height:1.7;margin-top:-9px;padding:0 15px}
+dialog{width:min(450px,94vw);max-height:92svh;padding:24px;border:0;border-radius:23px;background:#ffffff;color:var(--ink);box-shadow:0 18px 60px #0c362b30}
+dialog::backdrop{background:#122c26a8;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+.heading{justify-content:space-between;gap:12px;margin-bottom:12px}
+.heading h2{font-size:22px}
+.heading button{width:38px;height:38px;border:0;background:#eef1eb}
+dialog p,.note{font-size:14px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+.row{width:100%;gap:14px;padding:16px 0;text-align:left;border-bottom:1px solid #e3e6de;font-size:16px;font-weight:600}
+.row span{min-width:0;overflow-wrap:anywhere}
+.row small{display:block;font-size:13px;line-height:1.6;color:var(--muted);font-weight:400;margin-top:4px}
+.row svg{color:var(--green);width:22px;height:22px}
+.row:hover{color:#b12036}
+.group{margin-top:21px;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+label{display:block;font-weight:600;font-size:14px;margin-top:14px}
+input,textarea{display:block;background:white;width:100%;border:1px solid #c6d0c8;border-radius:9px;margin-top:6px;padding:10px 12px;font-size:16px;line-height:1.45;resize:vertical;font-weight:400}
+.error{color:#a43526;margin-top:12px;font-weight:600}
+.info{padding:13px 15px;border-radius:14px;background:#f1f3f6;margin:10px 0}
+#toast{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:22px;width:max-content;max-width:90vw;background:#143a32;color:white;padding:12px 18px;border-radius:14px;font-size:14px;line-height:1.55}
+#result{white-space:pre-line}
+#pendingList{line-height:1.85;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:650px){
+:root{--step:calc(var(--width) + 1px)}
+.chapter{font-size:16px}.bar{padding:13px 15px}
+.tools{gap:6px}.tools .btn{padding:0 11px;gap:5px;font-size:14px;min-height:41px}.tools .btn svg{width:17px}
+.long{display:none}.content{padding:21px 21px 22px}.desc{font-size:16px;margin:13px 0 19px}.sub{font-size:14px}
+main{padding-top:clamp(18px,4vh,34px);gap:18px}.nav{gap:13px}dialog{padding:19px}.hint{font-size:12px}
+}
+@media(max-width:365px){.tools .btn{padding:0 9px}.chapter{font-size:14px}.bar{padding:11px 10px}.tools .btn:not(#manage) svg{display:none}.nav{gap:8px}.dot{width:24px}.content{padding:18px}.desc{line-height:1.6}}
+@media(min-width:651px) and (max-height:805px){
+.bar{padding-block:11px}main{padding:17px 0 12px;gap:14px}.content{padding:19px 24px 21px}.desc{margin:13px 0 17px;line-height:1.6}.hint{margin-top:-6px}.card h2{font-size:31px}.art svg{margin:-3% 0}
+}
+@media(max-width:365px){.tools{gap:4px}.tools a.btn{font-size:12px;padding:0 7px;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script defer src="cards.js"></script>
+<script defer src="art.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="bar">
+<h1 class="chapter">BNI 華都更分會</h1>
+<div class="tools">
+<button class="btn" id="manage" aria-label="管理名片資料" title="管理名片資料"><span data-icon="folder"></span><span class="long">資料</span></button>
+<button class="btn outline" id="edit"><span data-icon="edit"></span><span>編輯<span class="long">名片</span></span></button>
+<button class="btn primary" id="share"><span data-icon="share"></span><span>分享<span class="long">整組</span></span></button>
+</div>
+</header>
+<main>
+<div class="counter" aria-live="polite" aria-atomic="true"><b id="count">01 / 06</b><i></i><span id="caption">左右滑動看更多</span></div>
+<section id="stage" class="stage" aria-label="六張電子名片" aria-roledescription="輪播" tabindex="0"></section>
+<nav class="nav" aria-label="選擇名片">
+<button class="circle" aria-label="上一張" id="prev" data-icon="left"></button>
+<div class="dots" id="dots"></div>
+<button class="circle" aria-label="下一張" id="next" data-icon="right"></button>
+</nav>
+<p class="hint" id="hint"></p>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+<div class="heading"><h2 id="editTitle">編輯名片</h2><button class="circle" aria-label="取消編輯" data-close data-icon="close"></button></div>
+<form id="form">
+<label>分類<input name="tag" required maxlength="12"></label>
+<label>姓名或標題<input name="title" required maxlength="32"></label>
+<label>職稱或副標<input name="subtitle" required maxlength="48"></label>
+<label>介紹文字<textarea rows="3" required name="body" maxlength="140"></textarea></label>
+<label>按鈕文字<input name="label" required maxlength="16"></label>
+<label>按鈕連結（HTTPS）<input name="url" required type="url" maxlength="1000" autocomplete="off"></label>
+<p id="editError" class="error" role="alert"></p>
+<div class="group"><button class="btn outline" data-close type="button">取消</button><button class="btn primary" type="submit">儲存到本機</button></div>
+</form></dialog>
+<dialog id="panel" aria-labelledby="panelTitle">
+<div class="heading"><h2 id="panelTitle"></h2><button class="circle" data-close aria-label="關閉" data-icon="close"></button></div>
+<div id="panelBody"></div>
+<p id="result" role="status"></p>
+<textarea id="manual" aria-label="手動複製" rows="4" readonly hidden></textarea>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
