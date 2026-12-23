@@ -17,7 +17,7 @@ function el(tag,txt,cls){const n=document.createElement(tag);if(cls)n.className=
 const KEY='hua.cards.v1:'+location.pathname, SNAP=KEY+':preview';
 const base=Deck.validate(EXAMPLE);
 let data=base, current=0, snapshot=false, saved=false, notice='', timer, line=null, inClient=false;
-let status='未設定 LIFF ID，無法使用 LINE 原生分享。';
+let status='尚未設定 LINE 應用程式識別碼，目前無法直接分享整組卡片到 LINE。';
 const stage=$('stage'), panel=$('panel'), area=$('panelBody');
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3600)}
 function sameBase(){return JSON.stringify(data)===JSON.stringify(base)}
@@ -47,7 +47,7 @@ function load(){
 function save(next){
   const clean=Deck.validate(next);
   try{localStorage.setItem(KEY,JSON.stringify(clean))}
-  catch{throw Error('瀏覽器拒絕儲存或空間不足，未覆蓋原資料。請允許網站儲存或改用本機 HTTP 預覽。')}
+  catch{throw Error('瀏覽器拒絕儲存或空間不足，未覆蓋原資料。請允許網站儲存或改用本機網頁預覽。')}
   data=clean;saved=true;notice='';render();
 }
 function card(c,i){
@@ -66,7 +66,7 @@ function card(c,i){
 function render(){
   stage.replaceChildren(...data.cards.map(card));
   const state=notice || (sameBase()?'公開測試版・編輯僅存本機':saved?'已儲存在這個瀏覽器，未公開':'本機草稿');
-  $('hint').textContent=state+'　·　'+(line?'LIFF 已初始化':CONFIG.liffId?'查看分享狀態':'未連接 LINE');
+  $('hint').textContent=state+'　·　'+(line?'已連接 LINE 應用程式':CONFIG.liffId?'查看分享狀態':'未連接 LINE');
   go(current);
 }
 function go(index){
@@ -221,18 +221,18 @@ function manage(){
   action('folder','匯入名片 JSON','先檢查六張資料，確認後才會取代。',()=>{input.value='';input.click()});
   input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
-    try{if(file.size>65536)throw Error('檔案超過 64 KiB。');const clean=Deck.validate(JSON.parse(await file.text()));if(panel.open&&area.contains(input))review(clean,'確認匯入')}
+    try{if(file.size>65536)throw Error('檔案超過 65,536 位元組。');const clean=Deck.validate(JSON.parse(await file.text()));if(panel.open&&area.contains(input))review(clean,'確認匯入')}
     catch(e){report(e instanceof SyntaxError?'JSON 格式錯誤，原資料未變更。':e.message,true)}
   };
   const flex=Deck.flex(data),stats=Deck.inspect(flex);
-  action('code','下載 LINE Flex JSON','1 則訊息、6 張氣泡，輪播 '+stats.carousel+' bytes。這份檔案供開發檢查，不能匯回名片。',()=>download('hua-flex.json',JSON.stringify(flex)));
+  action('code','下載 LINE 輪播訊息（JSON）','1 則訊息、6 張氣泡，輪播 '+stats.carousel+' 位元組。這份檔案供開發檢查，不能匯回名片。',()=>download('hua-flex.json',JSON.stringify(flex)));
   action('reset','還原分會名片','先預覽，確認後才會取代本機資料。',()=>review(base,'還原分會名片'));
 }
 $('manage').onclick=manage;
 async function initLine(){
   if(!CONFIG.liffId)return;
-  if(snapshot){status='唯讀快照不啟動 LIFF。請回編輯頁使用 LINE 功能。';return}
-  status='正在檢查 LIFF 環境，請稍後重開分享。';
+  if(snapshot){status='唯讀快照不啟動 LINE 應用程式。請回編輯頁使用 LINE 功能。';return}
+  status='正在檢查 LINE 分享環境，請稍後重開分享。';
   try{
     if(location.protocol!=='https:'||!/^\d+-[A-Za-z0-9_-]+$/.test(CONFIG.liffId))throw Error();
     const sdk=document.createElement('script');sdk.src='https://static.line-scdn.net/liff/edge/versions/2.32.1/sdk.js';
@@ -241,7 +241,7 @@ async function initLine(){
     const api=window.liff;inClient=api.isInClient();
     status=(inClient?'LINE 內部瀏覽器':'外部瀏覽器')+'・'+(!api.isLoggedIn()?'尚未登入 LINE。':api.isApiAvailable('shareTargetPicker')?'可選擇 LINE 分享對象。':'目前無法使用 LINE 分享選擇器。');
     line=api;
-  }catch{status='LIFF 初始化失敗。請確認 HTTPS、LIFF ID、網路與端點網址。'}
+  }catch{status='LINE 應用程式啟動失敗。請確認安全連線、應用程式識別碼與端點網址。'}
   render();
   if(panel.open&&$('panelTitle').textContent==='分享整組名片')sharePanel();
 }

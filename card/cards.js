@@ -34,7 +34,7 @@ const Deck = (() => {
       const clean={};
       for (const [key,limit] of Object.entries(keys)) {
         const v=card[key];
-        requireThat(typeof v==='string' && v.trim() && v.length<=limit && !/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v) && (key==='body'||!v.includes('\n')) && !/[\ud800-\udfff]/u.test(v),prefix+key+' 不可空白、超長或含控制字元。');
+        requireThat(typeof v==='string' && v.trim() && v.length<=limit && !/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v) && (key==='body'||!v.includes('\n')) && !/[\ud800-\udfff]/u.test(v),prefix+({tag:'分類',title:'標題',subtitle:'副標',body:'介紹',label:'按鈕文字',url:'連結'})[key]+'不可空白、超長或含控制字元。');
         clean[key]=v.trim();
       }
       try { clean.url=checkUrl(clean.url); } catch(e) { throw new Error(prefix+e.message); }
@@ -47,11 +47,11 @@ const Deck = (() => {
     const car=msg.contents, list=car?.contents;
     requireThat(car?.type==='carousel' && Array.isArray(list) && list.length>=1 && list.length<=12,'輪播限 1 至 12 張。');
     const sizes=list.map(b=>{
-      requireThat(b?.type==='bubble' && b.size===list[0].size && b.size==='mega','本版只接受同寬 mega 氣泡。');
+      requireThat(b?.type==='bubble' && b.size===list[0].size && b.size==='mega','本版只接受同寬的大型訊息卡片。');
       for (const part of [b.body,b.footer]) requireThat(part?.type==='box' && part.layout==='vertical' && Array.isArray(part.contents),'版面結構不符。');
       requireThat(b.body.contents.length===4 && b.body.contents.every(t=>t?.type==='text' && typeof t.text==='string' && t.text.trim() && t.wrap===true),'文字元件不符。');
       const button=b.footer.contents[0], a=button?.action;
-      requireThat(b.footer.contents.length===1 && button?.type==='button' && a?.type==='uri' && typeof a.label==='string' && a.label.trim() && a.label.length<=40 && typeof a.uri==='string','按鈕須為 URI，標籤限 40 字元。');
+      requireThat(b.footer.contents.length===1 && button?.type==='button' && a?.type==='uri' && typeof a.label==='string' && a.label.trim() && a.label.length<=40 && typeof a.uri==='string','按鈕須為網址連結，標籤限 40 字元。');
       checkUrl(a.uri);
       const n=bytes(b);
       requireThat(n<=30000,'單一氣泡超過 30 KB。'); return n;
