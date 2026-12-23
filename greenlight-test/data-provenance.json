@@ -1,11 +1,11 @@
 {
   "chapter": "華都更",
-  "preparedOn": "2026-12-16",
+  "preparedOn": "2026-12-23",
   "roster": {
     "source": "https://script.google.com/macros/s/AKfycbxDLC_mhRaLhlycnLWhRmdTdI9HU6BHQEXhdANMZL0aF0yTTrMzvxHi0u-YyHMJCP9Jzg/exec",
-    "rosterVersion": 12,
-    "contentHash": "9584c2687dfc44b6fb267e96748509b1b25c7cf6bf0bc761f36fee4930695bb7",
-    "commit": "4467549006686285d27e04f1cbb1ee39aae19d26",
+    "rosterVersion": 15,
+    "contentHash": "27b03f3e01f60c352fbac35aa571560a2908dec1f9b224bb6d9b9d98c3598486",
+    "commit": "5fbb4bd3373e58608fcb83610bc8214c8c46709e",
     "members": 54,
     "memberNumbers": "Central memberNo; stable memberId retained separately"
   },
@@ -13,8 +13,8 @@
     "source": "https://hua-urban.com/traffic-light/data.json",
     "path": "chapter.est",
     "members": 53,
-    "range": "2026-06-10 – 2026-12-09",
-    "asOf": "2026-12-09"
+    "range": "2026-06-17 – 2026-12-16",
+    "asOf": "2026-12-16"
   },
   "training": {
     "source": "https://bni-train.autolab.cloud/explorer/",
@@ -28,8 +28,8 @@
     "localTestStorage": true
   },
   "sha256": {
-    "defaults.json": "3f0bec0982323019524d5e8dee06c5bc394e2b11f5cd39d62c45e02782d7743a",
-    "palms.json": "e79cce3eb44db46b01417bd78cc9f201ec9d1d4f6c012586c0ea7f1f89b76c43",
+    "defaults.json": "1e0f42ce6866521bed7a86874cd4633790c45b5410a0d7b0d70ef253d82b6cab",
+    "palms.json": "18a207c50bf4237bbeef392372148e7151772fa386df32bea1935f9cd20b8cb0",
     "monthly.json": "3e58f33c96e3af98a098b6fc062ffa31d7729f2cef7aaee488ece89297b1b14f",
     "training.json": "25de5158d55935ee38630cd74c20e4093d3dd728d2e851bf570d0ccf0f8a595a"
   },

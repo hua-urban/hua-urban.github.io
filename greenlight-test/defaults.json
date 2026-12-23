@@ -1,12 +1,12 @@
 {
   "source": {
     "repositoryPath": "hua-urban.com",
-    "commit": "4467549006686285d27e04f1cbb1ee39aae19d26",
-    "commitDate": "2026-12-16T13:17:00.386Z",
-    "syncHash": "1f1ed63cc46c35bb0bc0ac13240130575b6ee2f39d376c5c3719d8bf1ef6d261",
+    "commit": "5fbb4bd3373e58608fcb83610bc8214c8c46709e",
+    "commitDate": "2026-12-23T08:30:11.068Z",
+    "syncHash": "f4cf7f397ffbdb00dbc03d7f81155b8eecc4a7b915eba804e7e03264ecf4f64a",
     "file": "central-member-registry",
-    "rosterVersion": 12,
-    "rosterHash": "9584c2687dfc44b6fb267e96748509b1b25c7cf6bf0bc761f36fee4930695bb7",
+    "rosterVersion": 15,
+    "rosterHash": "27b03f3e01f60c352fbac35aa571560a2908dec1f9b224bb6d9b9d98c3598486",
     "selector": "members[*]",
     "mapping": {
       "no": "central memberNo; never PALMS rank",
