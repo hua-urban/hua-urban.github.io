@@ -4,7 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#CF2030">
-<title>預約來賓體驗｜BNI 華都更分會</title>
+<title>預約都市更新與老屋改建線上例會｜BNI 華都更分會</title>
+<meta name="description" content="BNI 華都更分會每週三上午 7 點至 9 點舉行線上例會。想認識建築、設計、法律和金融夥伴，可選擇場次預約體驗，沒有邀請人也能報名。">
+<link rel="canonical" href="https://hua-urban.com/guest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BNI 華都更分會">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://hua-urban.com/guest/">
+<meta property="og:title" content="預約都市更新與老屋改建線上例會｜BNI 華都更分會">
+<meta property="og:description" content="BNI 華都更分會每週三上午 7 點至 9 點舉行線上例會。想認識建築、設計、法律和金融夥伴，可選擇場次預約體驗，沒有邀請人也能報名。">
+<meta property="og:image" content="https://hua-urban.com/assets/share/guest.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BNI 華都更分會 · 預約來賓體驗">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="預約都市更新與老屋改建線上例會｜BNI 華都更分會">
+<meta name="twitter:description" content="BNI 華都更分會每週三上午 7 點至 9 點舉行線上例會。想認識建築、設計、法律和金融夥伴，可選擇場次預約體驗，沒有邀請人也能報名。">
+<meta name="twitter:image" content="https://hua-urban.com/assets/share/guest.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://hua-urban.com/#chapter","name":"BNI 華都更分會","alternateName":"Hua Urban+","url":"https://hua-urban.com/","logo":"https://hua-urban.com/assets/bni-logo.png"},{"@type":"WebPage","name":"預約都市更新與老屋改建線上例會｜BNI 華都更分會","description":"BNI 華都更分會每週三上午 7 點至 9 點舉行線上例會。想認識建築、設計、法律和金融夥伴，可選擇場次預約體驗，沒有邀請人也能報名。","url":"https://hua-urban.com/guest/","inLanguage":"zh-TW","image":"https://hua-urban.com/assets/share/guest.jpg","publisher":{"@id":"https://hua-urban.com/#chapter"}}]}</script>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <script>
 /* LINE 內建瀏覽器自動跳手機系統瀏覽器（沿用自 huadu-tea / bni-powerteam） */
@@ -212,9 +229,9 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
   <div class="container">
     <div class="zoom-head">
       <div class="zoom-label">來賓專屬 · Guest Experience</div>
-      <h1 class="zoom-title">把人脈，<br>變成把事情做成的力量</h1>
-      <p class="zoom-subtitle">我們是 57 位橫跨都更危老改建的跨產業夥伴，每週彼此引薦、交換真實案源。想看看我們都在聊什麼？來體驗一次，我們幫您留位。</p>
-      <div class="zoom-tagline">全程線上 · 在家交流 · 跨產業引薦</div>
+      <h1 class="zoom-title">都市更新與老屋改建<br>線上例會體驗</h1>
+      <p class="zoom-subtitle">BNI 華都更分會匯聚<span id="guestCount"></span>跨產業夥伴，每週三上午 7 點至 9 點線上交流。歡迎認識建築、設計、法律及金融等專業夥伴，選擇適合的場次一起參與。</p>
+      <div class="zoom-tagline"><a style="color:white;text-decoration:underline;text-underline-offset:4px" href="/industry-islands/">探索五大產業鏈 →</a></div>
     </div>
   </div>
 </header>
@@ -459,8 +476,13 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
           </div>
 
           <div class="field-group">
-            <div class="field-label">是哪一位華都更夥伴邀請您呢？ <span class="req">必填</span></div>
-            <input class="field-input" type="text" id="fieldReferrer" placeholder="填寫邀請您的夥伴姓名">
+            <div class="field-label"><label for="fieldReferrer">邀請您的華都更夥伴</label> <span class="req">必選</span></div>
+            <select class="field-input" id="fieldReferrer" aria-describedby="refHint" required>
+              <option value="">請選擇邀請人</option>
+              <option value="無">無</option>
+            </select>
+            <div class="field-hint" id="refHint" role="status">正在載入會員名單，沒有邀請人請選「無」。</div>
+            <input class="field-input" id="refManual" aria-label="邀請人姓名" placeholder="請輸入邀請人姓名" style="display:none" maxlength="80">
           </div>
 
           <div class="field-group">
@@ -524,6 +546,29 @@ var formSection    = document.getElementById('formSection');
 var successScreen  = document.getElementById('successScreen');
 
 var sessionsData = [];
+var manual = document.getElementById('refManual');
+function chosenReferrer() {
+  return fieldReferrer.value === '__manual' ? manual.value.trim() : fieldReferrer.value;
+}
+fieldReferrer.addEventListener('change', function () {
+  manual.style.display = fieldReferrer.value === '__manual' ? 'block' : 'none';
+});
+manual.addEventListener('input', updateSubmitBtn);
+function showManualOption() {
+  fieldReferrer.add(new Option('手動填寫邀請人', '__manual'));
+  document.getElementById('refHint').textContent = '暫時無法取得名冊，請手動填寫邀請人，或選「無」。';
+}
+function loadGuestRoster() {
+  window.HuaMembers.load().then(function (result) {
+    if (!result.ok || !result.latestConfirmed || !result.snapshot) return showManualOption();
+    var members = result.snapshot.members.slice().sort(function(a,b){return Number(a.memberNo)-Number(b.memberNo)});
+    members.forEach(function (m) {
+      fieldReferrer.add(new Option(String(m.memberNo).padStart(3,'0') + '　' + m.name, m.name));
+    });
+    document.getElementById('guestCount').textContent = ' ' + members.length + ' 位';
+    document.getElementById('refHint').textContent = '依會員編號排列，沒有邀請人請選「無」。';
+  }).catch(showManualOption);
+}
 
 function showStatus(text, cls, duration) {
   statusMsg.textContent = text;
@@ -536,7 +581,7 @@ function showStatus(text, cls, duration) {
 function validateForm() {
   var name      = fieldName.value.trim();
   var expertise = fieldExpertise.value.trim();
-  var referrer  = fieldReferrer.value.trim();
+  var referrer  = chosenReferrer();
   var phone     = fieldPhone.value.trim();
   var session   = fieldSession.value;
   if (!name || !expertise || !referrer || !phone || !session) return false;
@@ -619,7 +664,7 @@ submitBtn.addEventListener('click', function () {
     session:    fieldSession.value,
     name:       fieldName.value.trim(),
     expertise:  fieldExpertise.value.trim(),
-    referrer:   fieldReferrer.value.trim(),
+    referrer:   chosenReferrer(),
     phone:      fieldPhone.value.trim(),
     lineId:     fieldLineId.value.trim(),
     email:      fieldEmail.value.trim()
@@ -646,7 +691,7 @@ submitBtn.addEventListener('click', function () {
         strongName.textContent = payload.name;
         successBody.replaceChildren(strongName, document.createTextNode(' 已經在名單裡了，不用重複填寫。'));
         successBody.append(document.createElement('br'), document.createElement('br'));
-        successBody.append(document.createTextNode('有任何問題歡迎聯絡引薦夥伴 ' + payload.referrer + '。'));
+        successBody.append(document.createTextNode(payload.referrer === '無' ? '請留意分會的聯絡通知。' : '有任何問題歡迎聯絡引薦夥伴 ' + payload.referrer + '。'));
       } else {
         document.getElementById('successTitle').textContent = '已為您留好位置！';
         var successBody = document.getElementById('successBody');
@@ -657,7 +702,7 @@ submitBtn.addEventListener('click', function () {
         successBody.append(document.createElement('br'), document.createElement('br'));
         successBody.append(document.createTextNode('秘書會統一以 email／LINE 通知場地資訊。'));
         successBody.append(document.createElement('br'));
-        successBody.append(document.createTextNode('有任何問題歡迎聯絡引薦夥伴 ' + payload.referrer + '。'));
+        successBody.append(document.createTextNode(payload.referrer === '無' ? '請留意分會的聯絡通知。' : '有任何問題歡迎聯絡引薦夥伴 ' + payload.referrer + '。'));
       }
       /* V4 加了 navbar+hero+紅卡，頁面變長：scrollTo(top) 會把成功畫面藏到 fold 下面，
          改成把 #guestForm 捲進可視範圍，不動任何送出/防重/資料邏輯 */
@@ -677,5 +722,6 @@ submitBtn.addEventListener('click', function () {
 fetchSessions();
 </script>
 
+<script src="/assets/member-registry.js" onload="loadGuestRoster()" onerror="showManualOption()" async></script>
 </body>
 </html>

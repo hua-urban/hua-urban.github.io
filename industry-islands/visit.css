@@ -1,0 +1,5 @@
+.hua-visit{margin:32px auto 48px;max-width:880px;padding:32px clamp(18px,4vw,48px);text-align:center;color:#203f3c;background:#f4f2e9;border-block:1px solid #cdc9b6}
+.hua-visit h2{font:700 clamp(21px,3vw,30px)/1.5 "Songti TC",serif;color:inherit;letter-spacing:0;margin:0}
+.hua-visit p{max-width:38em;margin:14px auto 22px;color:#38534f;font:16px/1.8 system-ui,sans-serif}
+.hua-visit a{display:inline-block;padding:12px 20px;background:#184943;color:white;border-radius:6px;font:600 16px/1.5 system-ui,sans-serif;text-decoration:none}
+.hua-visit a:hover,.hua-visit a:focus-visible{background:#903141}
