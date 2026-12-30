@@ -8,6 +8,13 @@ window.HUA_CARD_DATA = Object.freeze({
       main: "#0D3D38",
       accent: "#CF2030",
       flexHero: "https://hua-urban.com/card/assets/flex-a.jpg",
+      chainScenes: {
+        A: "assets/chain-a-a.jpg",
+        B: "assets/chain-a-b.jpg",
+        C: "assets/chain-a-c.jpg",
+        D: "assets/chain-a-d.jpg",
+        E: "assets/chain-a-e.jpg"
+      },
       vars: {
         "--main": "#0D3D38",
         "--ink": "#1A211E",
@@ -34,6 +41,13 @@ window.HUA_CARD_DATA = Object.freeze({
       main: "#113264",
       accent: "#CF2030",
       flexHero: "https://hua-urban.com/card/assets/flex-b.jpg",
+      chainScenes: {
+        A: "assets/chain-b-a.jpg",
+        B: "assets/chain-b-b.jpg",
+        C: "assets/chain-b-c.jpg",
+        D: "assets/chain-b-d.jpg",
+        E: "assets/chain-b-e.jpg"
+      },
       vars: {
         "--main": "#113264",
         "--ink": "#1C2024",
@@ -60,6 +74,13 @@ window.HUA_CARD_DATA = Object.freeze({
       main: "#3E332E",
       accent: "#CF2030",
       flexHero: "https://hua-urban.com/card/assets/flex-c.jpg",
+      chainScenes: {
+        A: "assets/chain-c-a.png",
+        B: "assets/chain-c-b.png",
+        C: "assets/chain-c-c.png",
+        D: "assets/chain-c-d.png",
+        E: "assets/bg-c2.png"
+      },
       scenes: [
         "assets/bg-c1.png",
         "assets/bg-c2.png",

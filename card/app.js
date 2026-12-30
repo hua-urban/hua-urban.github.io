@@ -345,6 +345,26 @@
     return scene;
   }
 
+  function buildChainScene(theme, code) {
+    const scene = buildScene(theme, 1);
+    scene.setAttribute("aria-hidden", "true");
+    const src = theme.chainScenes?.[code];
+    if (!src) return scene;
+    // 以產業鏈代號選景。換順序不換圖，圖檔未載入時仍有原來的場景可看。
+    const img = el("img", "chain-art");
+    img.alt = "";
+    img.decoding = "async";
+    const fallback = scene.style.backgroundImage || "";
+    scene.style.backgroundImage = "none";
+    img.addEventListener("error", () => {
+      img.hidden = true;
+      scene.style.backgroundImage = fallback;
+    }, {once:true});
+    img.src = src;
+    scene.append(img);
+    return scene;
+  }
+
   function buildQuoteNode(sloganText, themeCode) {
     const p = el("p", "quote");
     const lines = String(sloganText || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
@@ -421,16 +441,22 @@
     const chainCards = codes.map((code, i) => {
       const chain = LIB.chains[code];
       const c2 = el("article", "card");
+      c2.dataset.chain = code;
       c2.setAttribute("aria-label", "我的產業鏈・" + chain.fullName);
       const h2 = el("header");
-      h2.append(buildScene(theme, 1));
+      h2.append(buildChainScene(theme, code));
       const hd2 = el("div", "heading");
       const title2 = el("h2");
       title2.append(el("small", null, "我的產業鏈"), document.createTextNode(chain.nameLine1), el("br", "split"), document.createTextNode(chain.nameLine2));
       hd2.append(title2);
       h2.append(hd2);
       const body2 = el("div", "content");
-      body2.append(el("p", null, chain.lead));
+      const lead = el("p", "chain-lead");
+      const splitAt = chain.lead.indexOf("，") + 1;
+      if (splitAt) {
+        lead.append(document.createTextNode(chain.lead.slice(0, splitAt)), el("span", null, chain.lead.slice(splitAt)));
+      } else lead.textContent = chain.lead;
+      body2.append(lead);
       const ol2 = el("ol", "chain");
       chain.steps.forEach(([w, d]) => {
         const li = el("li");

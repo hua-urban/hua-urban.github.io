@@ -99,6 +99,30 @@ window.HuaCardFlex = (() => {
     return url.href;
   }
 
+  function chainSceneUrl(theme, code, cfg) {
+    if (theme.chainScenes == null) return "";
+    const themeCode = theme.code;
+    if (!["A", "B", "C"].includes(themeCode) || !/^[A-E]$/.test(code)) {
+      throw new Error("產業鏈圖片的模板或代號無效，請確認網站設定。");
+    }
+    const expected = themeCode === "C"
+      ? (code === "E" ? "assets/bg-c2.png" : "assets/chain-c-" + code.toLowerCase() + ".png")
+      : "assets/chain-" + themeCode.toLowerCase() + "-" + code.toLowerCase() + ".jpg";
+    if (theme.chainScenes[code] !== expected || !safeHttpsUrl(cfg.publicUrl, "")) {
+      throw new Error("產業鏈圖片路徑不符合模板設定，請確認圖片檔案。");
+    }
+    const base = new URL(cfg.publicUrl);
+    base.search = "";
+    base.hash = "";
+    if (!base.pathname.endsWith("/")) base.pathname += "/";
+    const url = new URL(expected, base);
+    if (url.origin !== base.origin || url.protocol !== "https:" ||
+        url.pathname !== base.pathname + expected) {
+      throw new Error("產業鏈圖片必須位於名片網站的 assets 目錄。");
+    }
+    return url.href;
+  }
+
   function buildCustom(profile, cfg, lib) {
     const custom = profile.custom || {};
     const mainColor = "#1F2421";
@@ -401,26 +425,56 @@ window.HuaCardFlex = (() => {
       footer: commonFooter
     };
 
-    const chainCards = chains.map((chain, index) => ({
-      type: "bubble",
-      size: "mega",
-      body: {
-        type: "box",
-        layout: "vertical",
-        spacing: "sm",
-        contents: [
-          { type: "text", text: page(index + 2) + "   我的產業鏈", size: "xs", color: accentColor, weight: "bold" },
-          { type: "text", text: chain.fullName, size: "xl", weight: "bold", color: mainColor, wrap: true },
-          { type: "text", text: chain.lead, size: "sm", color: "#444444", wrap: true, margin: "sm" },
-          { type: "separator", margin: "md" },
-          { type: "box", layout: "vertical", spacing: "xs", margin: "sm", contents: chain.steps.map(([h, d]) => ({ type: "text", text: h + "：" + d, size: "sm", color: "#222222", wrap: true })) },
-          ...(chain.tail ? [{ type: "text", text: chain.tail, size: "sm", color: "#444444", wrap: true }] : []),
-          { type: "separator", margin: "md" },
-          { type: "text", text: "找我處理：" + specialty, size: "sm", weight: "bold", color: accentColor, wrap: true, margin: "sm" }
-        ]
-      },
-      footer: commonFooter
-    }));
+    const chainCards = chains.map((chain, index) => {
+      const sceneUrl = chainSceneUrl(theme, codes[index], cfg);
+      const pageText = { type: "text", text: page(index + 2) + "   我的產業鏈", size: "xs", color: accentColor, weight: "bold" };
+      const title = { type: "text", text: chain.fullName, size: "xl", weight: "bold", color: mainColor, wrap: true };
+      let heading = [pageText, title];
+      if (sceneUrl && theme.code === "A") {
+        heading = [{ type: "image", url: sceneUrl, size: "full", aspectRatio: "15:7", aspectMode: "cover" }, pageText, title];
+      } else if (sceneUrl && theme.code === "B") {
+        heading = [pageText, title, { type: "image", url: sceneUrl, size: "full", aspectRatio: "15:7", aspectMode: "cover" }];
+      } else if (sceneUrl && theme.code === "C") {
+        if (typeof chain.nameLine1 !== "string" || typeof chain.nameLine2 !== "string" ||
+            !chain.nameLine1.trim() || !chain.nameLine2.trim()) {
+          throw new Error("產業鏈標題資料不足，請重新載入名片。");
+        }
+        heading = [{
+          type: "box", layout: "vertical", paddingAll: "0px",
+          contents: [
+            { type: "image", url: sceneUrl, size: "full", aspectRatio: "1080:531", aspectMode: "cover" },
+            {
+              type: "box", layout: "vertical", position: "absolute",
+              offsetTop: "20%", offsetStart: "5%", offsetEnd: "52%", spacing: "xs",
+              contents: [
+                { ...pageText, color: "#FFFFFF", wrap: true },
+                { type: "text", text: chain.nameLine1, size: "md", weight: "bold", color: "#FFFFFF", wrap: true },
+                { type: "text", text: chain.nameLine2, size: "md", weight: "bold", color: "#FFFFFF", wrap: true }
+              ]
+            }
+          ]
+        }];
+      }
+      return {
+        type: "bubble",
+        size: "mega",
+        body: {
+          type: "box",
+          layout: "vertical",
+          spacing: "sm",
+          contents: [
+            ...heading,
+            { type: "text", text: chain.lead, size: "sm", color: "#444444", wrap: true, margin: "sm" },
+            { type: "separator", margin: "md" },
+            { type: "box", layout: "vertical", spacing: "xs", margin: "sm", contents: chain.steps.map(([h, d]) => ({ type: "text", text: h + "：" + d, size: "sm", color: "#222222", wrap: true })) },
+            ...(chain.tail ? [{ type: "text", text: chain.tail, size: "sm", color: "#444444", wrap: true }] : []),
+            { type: "separator", margin: "md" },
+            { type: "text", text: "找我處理：" + specialty, size: "sm", weight: "bold", color: accentColor, wrap: true, margin: "sm" }
+          ]
+        },
+        footer: commonFooter
+      };
+    });
 
     const card3 = {
       type: "bubble",
