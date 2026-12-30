@@ -36,6 +36,7 @@
     draftSlides: [], // [{ url, pendingDataUrl? }]
     activePromptKey: "p1",
     promptSourceMode: "form", // "form" | "bizcard"
+    promptStyleChoice: "auto", // "auto" or style id
     noticeTimer: 0
   };
 
@@ -690,14 +691,28 @@
     const no = normMemberNo($("fMemberNo").value);
     const rm = findRosterMember(no);
     const chain = LIB.chains[$("fChainCode").value] || LIB.chains.E;
-    const items = PROMPTS.buildAll({
+    const res = PROMPTS.buildAll({
+      memberNo: no,
       name: (rm && rm.name) || (state.profile && state.profile.name) || "",
       company: $("fCompany").value,
       profession: $("fProfession").value,
       slogan: $("fSlogan").value,
       specialty: $("fSpecialty").value,
+      chainCode: $("fChainCode").value,
       chainName: chain.fullName
-    }, state.promptSourceMode);
+    }, state.promptSourceMode, state.promptStyleChoice);
+    const items = res.items;
+    const st = res.style;
+    const styleSel = $("fPromptStyle");
+    if (styleSel) {
+      if (!styleSel.options.length) {
+        styleSel.append(new Option("自動配對（" + st.autoName + "）", "auto"));
+        PROMPTS.STYLES.forEach((s) => styleSel.append(new Option(s.name + "｜" + s.desc.slice(0, 14) + "…", s.id)));
+      } else {
+        styleSel.options[0].textContent = "自動配對（" + st.autoName + "）";
+      }
+      styleSel.value = state.promptStyleChoice;
+    }
     const srcWrap = $("promptSrcSwitch");
     if (srcWrap) {
       srcWrap.querySelectorAll(".ps-btn").forEach((b) => {
@@ -876,6 +891,11 @@
       state.promptSourceMode = b.dataset.src === "bizcard" ? "bizcard" : "form";
       renderPromptsUI();
     });
+  });
+
+  $("fPromptStyle").addEventListener("change", () => {
+    state.promptStyleChoice = $("fPromptStyle").value || "auto";
+    renderPromptsUI();
   });
 
   $("fMemberNo").addEventListener("change", () => {
