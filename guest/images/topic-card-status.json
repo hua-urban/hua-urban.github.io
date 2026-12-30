@@ -1,9 +1,12 @@
 {
-  "checkedAt": "2026-12-30T03:46:53.224689+08:00",
-  "targetDate": "2026-12-30",
+  "checkedAt": "2026-12-30T13:34:32.553118+08:00",
+  "targetDate": "2027-01-06",
   "source": "Canva REST API original PDF",
   "scannedPages": 67,
-  "state": "no_scheduled_talk",
-  "pages": [],
-  "message": "沒有本場專講卡，保留現有圖片；正常略過"
+  "state": "ready",
+  "pages": [
+    66,
+    67
+  ],
+  "message": "原始 PDF 與圖片驗證完成"
 }
