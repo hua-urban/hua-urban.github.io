@@ -598,6 +598,10 @@ body:has(dialog[open]) { overflow: hidden; }
   color: #ffffff;
   font-weight: 700;
   font-size: 14px;
+  transition: background .18s, transform .12s;
+}
+.btn-copy-prompt.copied {
+  background: #15803d;
 }
 
 .cover-upload-box { display: flex; gap: 10px; align-items: flex-start; }

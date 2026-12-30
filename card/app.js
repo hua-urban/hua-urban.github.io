@@ -54,10 +54,40 @@
 
   function tell(msg) {
     const box = $("notice");
+    const openDlg = document.querySelector("dialog[open]");
+    const host = openDlg || document.body;
+    if (box.parentNode !== host) host.appendChild(box);
     box.textContent = msg;
     box.hidden = false;
     clearTimeout(state.noticeTimer);
     state.noticeTimer = setTimeout(() => { box.hidden = true; }, 2900);
+  }
+
+  async function copyTextReliable(text, sourceEl) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = sourceEl || document.createElement("textarea");
+      const temp = !sourceEl;
+      if (temp) {
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+        (document.querySelector("dialog[open]") || document.body).appendChild(ta);
+      }
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      if (temp) ta.remove();
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
   }
 
   function normMemberNo(raw) {
@@ -846,15 +876,26 @@
     $(fid).addEventListener("change", () => { renderLivePreview(); renderPromptsUI(); });
   });
 
+  let copyBtnTimer = 0;
   $("btnCopyPrompt").onclick = async () => {
-    const txt = $("promptBox").value;
-    try {
-      await navigator.clipboard.writeText(txt);
-      tell("已複製 Prompt！貼給 ChatGPT／Gemini／Canva 生完圖回來上傳即可。");
-    } catch (_) {
-      $("promptBox").focus();
-      $("promptBox").select();
-      tell("請直接長按選取並複製上方文字。");
+    const box = $("promptBox");
+    const btn = $("btnCopyPrompt");
+    const txt = box.value;
+    const ok = await copyTextReliable(txt, box);
+    if (ok) {
+      btn.classList.add("copied");
+      btn.textContent = "✓ 已複製到剪貼簿！快去貼給 AI 生圖";
+      clearTimeout(copyBtnTimer);
+      copyBtnTimer = setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.textContent = "一鍵複製這段 Prompt";
+      }, 2600);
+      tell("✓ 已複製！貼給 ChatGPT／Gemini／Canva 生完圖回來上傳即可。");
+    } else {
+      box.focus();
+      box.select();
+      box.setSelectionRange(0, txt.length);
+      tell("手機瀏覽器未開放自動複製，已幫你全選文字，請長按選擇「複製」。");
     }
   };
 
@@ -1055,8 +1096,9 @@
 
   async function copyShareUrl() {
     const url = getShareUrl();
-    try { await navigator.clipboard.writeText(url); tell("已複製專屬名片網址！"); }
-    catch (_) { window.prompt("請手動複製你的專屬名片網址：", url); }
+    const ok = await copyTextReliable(url, null);
+    if (ok) tell("✓ 已複製專屬名片網址！");
+    else window.prompt("請手動複製你的專屬名片網址：", url);
   }
 
   async function shareViaLine() {
