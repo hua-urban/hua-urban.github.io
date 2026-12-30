@@ -737,9 +737,11 @@
 
   async function uploadImageToCloud(memberNo, slotName, dataUrl) {
     if (!CFG.apiUrl) return dataUrl;
+    const no = normMemberNo(memberNo);
+    if (!no) throw new Error("請先確認名片編號再上傳圖片。");
     const res = await apiPost({
       action: "uploadImage",
-      memberNo: memberNo || "000",
+      memberNo: no,
       slot: slotName,
       dataUrl: dataUrl
     });
@@ -769,10 +771,23 @@
     } catch (_) {}
   }
 
+  // 中央名冊的正式編號是 001–999。另列名片專用的董顧，不寫入共用名冊或快取。
+  function cardRoster(members) {
+    const director = CFG.cardDirector;
+    if (!director || offline || !members.length) return members;
+    const names = [director.name, director.alias];
+    const duplicate = members.some(m => m && (
+      normMemberNo(m.memberNo) === director.memberNo ||
+      names.includes(m.name) ||
+      (Array.isArray(m.aliases) && m.aliases.some(alias => names.includes(alias)))
+    ));
+    return duplicate ? members : [director, ...members];
+  }
+
   async function loadRoster() {
     const cached = offline ? null : loadCachedRoster();
     if (cached) {
-      state.roster = cached.members;
+      state.roster = cardRoster(cached.members);
       state.rosterReady = true;
       populateMemberSelects();
       if (Date.now() - (cached.ts || 0) < ROSTER_CACHE_TTL) return;
@@ -785,7 +800,7 @@
       try {
         const res = await bounded(window.HuaMembers.load(), 15000, "名冊讀取逾時。");
         if (res?.ok && Array.isArray(res.snapshot?.members) && res.snapshot.members.length) {
-          state.roster = res.snapshot.members;
+          state.roster = cardRoster(res.snapshot.members);
           state.rosterReady = true;
           saveCachedRoster(res.snapshot.members);
           populateMemberSelects();
@@ -829,7 +844,10 @@
         opt.value = normMemberNo(m.memberNo);
         opt.dataset.memberName = m.name;
         opt.dataset.memberId = m.memberId || "";
-        opt.textContent = "NO." + opt.value + " " + m.name + (m.profession ? "（" + m.profession + "）" : "");
+        const label = m === CFG.cardDirector
+          ? m.name + "（" + m.alias + "）・" + m.role
+          : m.name + (m.profession ? "（" + m.profession + "）" : "");
+        opt.textContent = "NO." + opt.value + " " + label;
         sel.append(opt);
       });
       const match = list.find(m => normMemberNo(m.memberNo) === prev);
@@ -894,12 +912,13 @@
     const m = findRosterMember(n);
     if (!m) return null;
     const chains = Array.isArray(m.chains) ? m.chains.filter(c => /^[A-E]$/.test(c)) : [];
-    const chainCodes = FLEX.chainCodes({chainCodes:chains}, LIB);
+    // 董顧未指定華都更產業鏈，首次製作由本人勾選。
+    const chainCodes = m === CFG.cardDirector ? [] : FLEX.chainCodes({chainCodes:chains}, LIB);
     return {
       mode: "template",
       memberNo: n,
       name: m.name,
-      company: "",
+      company: m === CFG.cardDirector ? m.company : "",
       profession: m.profession || "",
       slogan: "",
       phone: "",
@@ -1193,7 +1212,7 @@
     $("fCompany").value = p.company || "";
     $("fProfession").value = p.profession || "";
     $("fSlogan").value = p.slogan || "";
-    setDraftChains(FLEX.chainCodes(p, LIB));
+    setDraftChains(!locked && Array.isArray(p.chainCodes) ? p.chainCodes : FLEX.chainCodes(p, LIB));
     $("fSpecialty").value = p.specialty || "";
     $("fPhone").value = p.phone || "";
     $("fEmail").value = p.email || "";
