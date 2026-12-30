@@ -119,7 +119,14 @@
     <div id="customSection" class="section-box" hidden>
       <div class="sec-head">
         <h3>第一步：一鍵複製專屬 AI 生圖 Prompt</h3>
-        <small>不花系統額度！複製貼給自己的 ChatGPT、Gemini 或 Canva 生圖，存檔後在下面上傳。</small>
+        <small>複製下方專屬指令，貼到你習慣用的 ChatGPT、Gemini 或 Canva 生完圖後，在下面上傳即可。</small>
+      </div>
+      <div class="prompt-src-switch" id="promptSrcSwitch" role="group" aria-label="生圖指令資料來源">
+        <button type="button" class="ps-btn" data-src="form" aria-pressed="true">照上方填寫資料</button>
+        <button type="button" class="ps-btn" data-src="bizcard" aria-pressed="false">📎 拍紙本名片給 AI 讀（免打字）</button>
+      </div>
+      <div id="bizcardGuide" class="bizcard-guide" hidden>
+        <strong>免打字 3 步做法：</strong>① 在 ChatGPT／Gemini 傳上你的<strong>紙本名片照片</strong>（第 1 張可加傳半身照）→ ② 按下方複製這段指令貼上 → ③ 把 AI 生好的圖存下來，回到下面「第二步」上傳。
       </div>
       <div class="prompt-tabs" id="promptTabs"></div>
       <p id="promptTip" class="prompt-tip"></p>

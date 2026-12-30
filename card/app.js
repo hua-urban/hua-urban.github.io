@@ -35,6 +35,7 @@
     draftCover: "",
     draftSlides: [], // [{ url, pendingDataUrl? }]
     activePromptKey: "p1",
+    promptSourceMode: "form", // "form" | "bizcard"
     noticeTimer: 0
   };
 
@@ -696,7 +697,15 @@
       slogan: $("fSlogan").value,
       specialty: $("fSpecialty").value,
       chainName: chain.fullName
-    });
+    }, state.promptSourceMode);
+    const srcWrap = $("promptSrcSwitch");
+    if (srcWrap) {
+      srcWrap.querySelectorAll(".ps-btn").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.src === state.promptSourceMode));
+      });
+    }
+    const guide = $("bizcardGuide");
+    if (guide) guide.hidden = state.promptSourceMode !== "bizcard";
     const tabs = $("promptTabs");
     tabs.replaceChildren();
     let active = items[0];
@@ -798,9 +807,14 @@
     $("modeSwitch").querySelectorAll(".ms-btn").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.mode === state.draftMode));
     });
-    $("customSection").hidden = state.draftMode !== "custom";
-    $("templateSection").hidden = state.draftMode !== "template";
-    if (state.draftMode === "custom") renderPromptsUI();
+    const isTpl = state.draftMode === "template";
+    ["fCompany", "fProfession", "fSlogan", "fSpecialty"].forEach((fid) => {
+      const inp = $(fid);
+      if (inp) inp.required = isTpl;
+    });
+    $("customSection").hidden = isTpl;
+    $("templateSection").hidden = !isTpl;
+    if (!isTpl) renderPromptsUI();
     else renderLivePreview();
   }
 
@@ -855,6 +869,13 @@
   // 事件綁定
   $("modeSwitch").querySelectorAll(".ms-btn").forEach((b) => {
     b.addEventListener("click", () => setDraftMode(b.dataset.mode));
+  });
+
+  $("promptSrcSwitch").querySelectorAll(".ps-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.promptSourceMode = b.dataset.src === "bizcard" ? "bizcard" : "form";
+      renderPromptsUI();
+    });
   });
 
   $("fMemberNo").addEventListener("change", () => {
