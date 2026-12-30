@@ -103,6 +103,8 @@ a{text-decoration:none;color:inherit}
 .topic-cards[hidden]{display:none}
 @media(min-width:620px){.topic-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .topic-cards-single{grid-template-columns:1fr}
+#topicCardsSingle.bod{max-width:480px;margin:0 auto}
+#topicCardsSingle.bod img{width:100%;max-height:none;aspect-ratio:9/16;object-fit:contain}
 .topic-card-btn{display:block;width:100%;padding:0;border:none;background:none;cursor:pointer;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .18s ease}
 .topic-card-btn:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
 .topic-card-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -368,6 +370,11 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
         return response.json();
       })
       .then(function (manifest) {
+        // After BOD, wait for a newer weekly issue instead of showing an old poster.
+        if (manifest && manifest.meetingDate && manifest.meetingDate <= '2027-01-13') {
+          topicSec.hidden = true;
+          return;
+        }
         var cards = manifest && manifest.cards;
         if (!Array.isArray(cards) || cards.length < 1 || cards.length > 2) {
           throw new Error('invalid card count');
@@ -408,14 +415,44 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
       });
   }
 
-  if (taipeiStamp() < OVERRIDE_UNTIL) {
-    preload('images/topic-card-override.png').then(function (ok) {
-      if (ok) { showSingle('images/topic-card-override.png'); return; }
-      runManualOrDual();
-    });
-  } else {
-    runManualOrDual();
+  // The scheduled weekly manifest remains untouched while the BOD poster is featured.
+  var bodEnd = Date.parse('2027-01-13T08:45:00+08:00');
+  function featureBod() {
+    var title = topicSec.querySelector('h2');
+    var lede = document.getElementById('topicLede');
+    var button = imgSingle.closest('button');
+    var previous = [title.textContent, lede.textContent, imgSingle.alt, button.getAttribute('aria-label')];
+    var timer;
+    function resume() {
+      if (Date.now() < bodEnd) return;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', resume);
+      topicSec.hidden = true;
+      singleWrap.hidden = true;
+      singleWrap.classList.remove('bod');
+      imgSingle.removeAttribute('src');
+      title.textContent = previous[0];
+      lede.textContent = previous[1];
+      imgSingle.alt = previous[2];
+      button.setAttribute('aria-label', previous[3]);
+      runDual();
+    }
+    title.textContent = '1/13（三）BOD 擴大商機日';
+    lede.textContent = '2027 年 1 月 13 日 07:00–08:45（台灣時間）｜Hubert、小虎、左左分享 A、B、E 組的跨業合作。';
+    imgSingle.alt = 'BNI 華都更擴大商機日：老屋改建、包租代管與房產金融 × 品牌經營。2027 年 1 月 13 日上午 7 點至 8 點 45 分。';
+    button.setAttribute('aria-label', '放大檢視 1 月 13 日 BOD 海報');
+    singleWrap.classList.add('bod');
+    dualWrap.hidden = true;
+    singleWrap.hidden = false;
+    topicSec.hidden = false;
+    imgSingle.src = 'images/bod-20270113.webp';
+    timer = setTimeout(resume, Math.max(0, bodEnd - Date.now()));
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
   }
+  if (Date.now() < bodEnd) featureBod();
+  else runDual();
 
   /* ── Lightbox：原生 <dialog>，Esc／點背景關閉為瀏覽器內建行為 ── */
   var lightbox      = document.getElementById('topicLightbox');
