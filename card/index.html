@@ -17,13 +17,20 @@
 </head>
 <body>
 <div id="ownerBar" class="owner-bar" hidden>
-  <div class="owner-id">
-    <span id="ownerLabel">我的華都更名片</span>
-    <span id="syncBadge" class="owner-badge">雲端同步</span>
+  <div class="owner-top">
+    <div class="owner-id">
+      <span id="ownerLabel">我的華都更名片</span>
+      <span id="syncBadge" class="owner-badge">雲端同步</span>
+    </div>
+    <div class="owner-actions">
+      <button type="button" class="pill-btn" id="btnCopyLink">複製連結</button>
+      <button type="button" class="pill-btn primary" id="btnEditCard">編輯名片</button>
+    </div>
   </div>
-  <div class="owner-actions">
-    <button type="button" class="pill-btn" id="btnCopyLink">複製連結</button>
-    <button type="button" class="pill-btn primary" id="btnEditCard">編輯名片</button>
+  <div class="quick-themes" id="quickThemes" aria-label="快速切換三款風格">
+    <button type="button" class="qt-btn" data-theme="A" aria-pressed="true">街角日光</button>
+    <button type="button" class="qt-btn" data-theme="B" aria-pressed="false">建築之間</button>
+    <button type="button" class="qt-btn" data-theme="C" aria-pressed="false">紅色街廓</button>
   </div>
 </div>
 
@@ -64,21 +71,25 @@
       <select id="fMemberNo" name="memberNo" required></select>
     </div>
     <div class="field">
-      <label>風格三選一（即時預覽）</label>
+      <label>風格三選一（點擊下方即看真實差異）</label>
       <div class="theme-picker" id="themePicker">
         <button type="button" class="theme-opt" data-theme="A" aria-pressed="true">
-          <span class="swatch" style="background:linear-gradient(90deg,#0D3D38 65%,#CF2030 65%)"></span>
-          <span>街角日光</span>
+          <img class="theme-thumb" src="assets/flex-a.jpg" alt="街角日光風格示意">
+          <span class="theme-name">街角日光</span>
+          <span class="theme-sub">插畫置頂・暖白綠</span>
         </button>
         <button type="button" class="theme-opt" data-theme="B" aria-pressed="false">
-          <span class="swatch" style="background:linear-gradient(90deg,#113264 65%,#CF2030 65%)"></span>
-          <span>建築之間</span>
+          <img class="theme-thumb" src="assets/flex-b.jpg" alt="建築之間風格示意">
+          <span class="theme-name">建築之間</span>
+          <span class="theme-sub">姓名置頂・藍白線</span>
         </button>
         <button type="button" class="theme-opt" data-theme="C" aria-pressed="false">
-          <span class="swatch" style="background:linear-gradient(90deg,#CF2030 65%,#3E332E 65%)"></span>
-          <span>紅色街廓</span>
+          <img class="theme-thumb" src="assets/flex-c.jpg" alt="紅色街廓風格示意">
+          <span class="theme-name">紅色街廓</span>
+          <span class="theme-sub">紅底白字・暖棕調</span>
         </button>
       </div>
+      <div id="livePreviewCard" class="live-preview lp-A" aria-label="目前風格即時預覽"></div>
     </div>
     <div class="field">
       <label>個人頭像（自動縮圖，不佔空間）</label>

@@ -389,6 +389,10 @@
       $("syncBadge").textContent = CFG.apiUrl
         ? (state.synced ? "已同步分會後台" : "編輯後自動同步")
         : "預覽模式（存本機）";
+      const curTheme = state.profile.theme || "A";
+      $("quickThemes").querySelectorAll(".qt-btn").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.theme === curTheme));
+      });
     }
   }
 
@@ -532,12 +536,59 @@
     };
   }
 
-  // ── 編輯表單互動 ──
+  // ── 編輯表單互動與即時迷你名片預覽 ──
+  function renderLivePreview() {
+    const box = $("livePreviewCard");
+    if (!box) return;
+    const code = LIB.themes[state.draftTheme] ? state.draftTheme : "A";
+    const theme = LIB.themes[code];
+    const no = normMemberNo($("fMemberNo").value);
+    const rm = findRosterMember(no);
+    const sm = LIB.seeds[no];
+    const name = (rm && rm.name) || (sm && sm.name) || (state.profile && state.profile.name) || "華都更夥伴";
+    const comp = $("fCompany").value.trim() || "公司名稱";
+    const prof = $("fProfession").value.trim() || "專業別";
+    const slogan = $("fSlogan").value.trim() || "一句話標語預覽";
+    const photo = state.draftPhoto || "";
+
+    box.className = "live-preview lp-" + code;
+    box.replaceChildren();
+
+    const head = el("div", photo ? "lp-head has-photo" : "lp-head");
+    const scene = el("div", "lp-scene");
+    if (photo && code !== "C") {
+      const img = el("img", "lp-photo");
+      img.src = photo;
+      img.alt = name;
+      scene.append(img);
+    }
+    const tw = el("div", "lp-title-wrap");
+    tw.append(el("div", "lp-name", name), el("div", "lp-comp", comp));
+    head.append(scene, tw);
+    if (photo && code === "C") {
+      const img = el("img", "lp-photo");
+      img.src = photo;
+      img.alt = name;
+      head.append(img);
+    }
+
+    const body = el("div", "lp-body");
+    body.append(
+      el("div", "lp-prof", "專業別：" + prof),
+      el("div", "lp-quote", slogan.replace(/\r?\n/g, " "))
+    );
+
+    const foot = el("div", "lp-foot");
+    foot.append(el("span", "lp-tag", theme.name), el("span", "lp-bar", "分享名片"));
+    box.append(head, body, foot);
+  }
+
   function setThemeButtons(code) {
     state.draftTheme = LIB.themes[code] ? code : "A";
     $("themePicker").querySelectorAll(".theme-opt").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.theme === state.draftTheme));
     });
+    renderLivePreview();
   }
 
   function refreshPhotoPreview() {
@@ -548,6 +599,7 @@
     if (has) img.src = state.draftPhoto;
     else img.removeAttribute("src");
     $("btnUseLinePhoto").hidden = !(state.lineUser && state.lineUser.pictureUrl);
+    renderLivePreview();
   }
 
   function openEditModal(initialProfile, lockMemberSelect) {
@@ -579,6 +631,34 @@
     $("fChainCode").value = existing.chainCode || "E";
     if (!$("fSlogan").value && existing.slogan) $("fSlogan").value = existing.slogan;
     if (!$("fSpecialty").value && existing.specialty) $("fSpecialty").value = existing.specialty;
+    renderLivePreview();
+  });
+
+  ["fCompany", "fProfession", "fSlogan"].forEach((fid) => {
+    $(fid).addEventListener("input", renderLivePreview);
+  });
+
+  // 頂部快速風格切換：在大名片主畫面直接比較三款，並同步儲存
+  $("quickThemes").querySelectorAll(".qt-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!state.profile) return;
+      const nextTheme = btn.dataset.theme;
+      if (!LIB.themes[nextTheme] || state.profile.theme === nextTheme) return;
+      const updated = Object.assign({}, state.profile, { theme: nextTheme });
+      renderDeck(updated);
+      saveLocalProfile(updated);
+      tell("已切換為「" + LIB.themes[nextTheme].name + "」風格");
+      if (CFG.apiUrl && state.synced) {
+        try {
+          await apiSave({
+            action: "save",
+            lineUserId: (state.lineUser && state.lineUser.userId) || "",
+            lineDisplayName: (state.lineUser && state.lineUser.displayName) || "",
+            card: updated
+          });
+        } catch (_) {}
+      }
+    });
   });
 
   $("themePicker").querySelectorAll(".theme-opt").forEach((btn) => {
