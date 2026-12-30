@@ -145,7 +145,7 @@ window.HuaCardFlex = (() => {
         style: "primary",
         color: accentColor,
         height: "sm",
-        action: { type: "uri", label: "預約喝杯咖啡（121）", uri: bookingUrl }
+        action: { type: "uri", label: "線上挑時間約喝咖啡", uri: bookingUrl }
       });
     }
     const rowBtns = [];
@@ -155,7 +155,7 @@ window.HuaCardFlex = (() => {
         style: bookingUrl ? "secondary" : "primary",
         color: bookingUrl ? undefined : accentColor,
         height: "sm",
-        action: { type: "uri", label: "加 LINE 聊聊", uri: lineUrl }
+        action: { type: "uri", label: bookingUrl ? "加 LINE 聊聊" : "加 LINE 約喝杯咖啡", uri: lineUrl }
       });
     }
     if (telUrl) {

@@ -217,12 +217,24 @@
     content.append(pbox);
 
     const bookingHref = FLEX.safeHttpsUrl(profile.bookingUrl, "");
+    const lineHref = FLEX.normalizeLineUrl(profile.lineUrl);
+    const telHref = FLEX.safeTelUrl(profile.phone);
     if (bookingHref) {
-      const aBook = el("a", "action reserve", "預約喝杯咖啡（121）");
+      const aBook = el("a", "action reserve", "線上挑時間約喝咖啡");
       aBook.href = bookingHref;
       aBook.target = "_blank";
       aBook.rel = "noopener noreferrer";
       content.append(aBook);
+    } else if (lineHref) {
+      const aCoffeeLine = el("a", "action reserve", "加 LINE 約喝杯咖啡");
+      aCoffeeLine.href = lineHref;
+      aCoffeeLine.target = "_blank";
+      aCoffeeLine.rel = "noopener noreferrer";
+      content.append(aCoffeeLine);
+    } else if (telHref) {
+      const aCoffeeTel = el("a", "action reserve", "打電話約喝杯咖啡");
+      aCoffeeTel.href = telHref;
+      content.append(aCoffeeTel);
     }
 
     const meet = el("div", "coffee-meet-box");

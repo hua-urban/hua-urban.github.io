@@ -159,15 +159,18 @@
       <div class="coffee-end-box">
         <span class="coffee-pill">最後一張系統自動接上</span>
         <strong>☕ 想約喝杯咖啡認識我？</strong>
-        <small>這張結尾卡會自動帶入你的加 LINE、打電話、121 預約連結與華都更線上例會資訊。</small>
+        <small>這張結尾卡會自動帶入你的「加 LINE 約喝杯咖啡」、撥打電話與華都更線上例會按鈕。</small>
         <div class="field" style="margin-top:8px">
           <label for="fCoffeeNote">喝杯咖啡邀約短句（選填）</label>
           <input id="fCoffeeNote" maxlength="80" placeholder="歡迎一對一聊聊，認識彼此的事業與合作機會。">
         </div>
-        <div class="field" style="margin-top:8px">
-          <label for="fBookingUrl">約我 121／行事曆預約連結（選填）</label>
-          <input id="fBookingUrl" type="url" maxlength="300" placeholder="例：https://wuohome-booking.vercel.app/book/bni-121">
-        </div>
+        <details class="adv-opt">
+          <summary>我有線上行事曆預約網址（一般夥伴免填）</summary>
+          <div class="field" style="margin-top:8px">
+            <label for="fBookingUrl">線上預約連結（選填）</label>
+            <input id="fBookingUrl" type="url" maxlength="300" placeholder="例：https://你的預約連結">
+          </div>
+        </details>
       </div>
     </div>
 
