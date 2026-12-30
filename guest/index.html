@@ -380,7 +380,8 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
   }
 
   function runDual() {
-    var issueStage = stage;
+    function currentStage() { return typeof stage === 'number' ? stage : 0; }
+    var issueStage = currentStage();
     /* Original exports are published as one atomic manifest + image set.
        A content hash in each URL prevents stale fixed-name image caches. */
     fetch('images/topic-cards.json?v=' + bustTag, { cache: 'no-store' })
@@ -390,10 +391,10 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
       })
       .then(function (manifest) {
         // After BOD, wait for a newer weekly issue instead of showing an old poster.
-        if (issueStage !== stage) return;
-        if (stage === 1 && (!manifest || manifest.meetingDate !== '2027-01-06' || manifest.cards?.length !== 2)) return;
-        if (stage === 2) return;
-        if (stage === 3 && (!manifest || !manifest.meetingDate || manifest.meetingDate <= '2027-01-13')) {
+        if (issueStage !== currentStage()) return;
+        if (issueStage === 1 && (!manifest || manifest.meetingDate !== '2027-01-06' || manifest.cards?.length !== 2)) return;
+        if (issueStage === 2) return;
+        if (issueStage === 3 && (!manifest || !manifest.meetingDate || manifest.meetingDate <= '2027-01-13')) {
           topicSec.hidden = true;
           return;
         }
@@ -408,7 +409,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
           return card.url;
         });
         return Promise.all(urls.map(preload)).then(function (loaded) {
-          if (issueStage !== stage) return;
+          if (issueStage !== currentStage()) return;
           if (loaded.some(function (ok) { return !ok; })) { throw new Error('image unavailable'); }
           if (urls.length === 1) { showSingle(urls[0]); return; }
           singleWrap.hidden = true;
@@ -420,7 +421,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
       })
       .catch(function () {
         /* Never combine fixed-name images when a manifest or card is unavailable. */
-        if (stage === 3 && issueStage === stage) topicSec.hidden = true;
+        if (issueStage !== 1 && issueStage === currentStage()) topicSec.hidden = true;
       });
   }
 
