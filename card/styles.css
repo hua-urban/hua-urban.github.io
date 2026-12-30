@@ -191,7 +191,7 @@ article.card header {
   background-color: var(--paper);
 }
 article.card .scene-1 { background-position: 99.55% 2.4%; }
-.chain-art {
+.chain-art, .closing-art {
   position: absolute;
   inset: 0;
   display: block;
@@ -204,7 +204,8 @@ article.card .scene-1 { background-position: 99.55% 2.4%; }
 .B [data-chain="A"] .chain-art { object-position: 50% 32%; }
 :is(.A, .B) [data-chain="B"] .chain-art { object-position: 50% 61%; }
 :is(.A, .B) [data-chain="C"] .chain-art { object-position: 50% 62%; }
-.C [data-chain] .chain-art { object-fit: contain; object-position: right bottom; }
+.C [data-chain] .chain-art, .C .closing-art { object-fit: contain; object-position: right bottom; }
+.C article.card :is(.scene-2, .scene-3) { background-position: right bottom; background-size: contain; }
 .C article.card[data-chain] .scene-1 { background: var(--brand) right bottom / contain no-repeat; }
 article.card .scene-2 { background-position: 0.45% 97.6%; }
 article.card .scene-3 { background-position: 99.55% 97.6%; }
@@ -889,6 +890,21 @@ nav.dots button { min-width: 0; flex: 0 1 44px; }
 .field select, .field input, .field textarea { max-width: 100%; min-width: 0; font-size: 16px; }
 .contact p > span, .company, .person h1, .share-item > span { min-width: 0; }
 .person { grid-template-columns: minmax(0, 1fr); }
+.english-name {
+  display: inline-block;
+  margin-inline-start: .5em;
+  font-size: max(13px, .62em);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.C .person .english-name, .lp-C .english-name {
+  display: block;
+  margin: 2px 0 0;
+}
+.C .person:has(.english-name) .company, .lp-C .lp-title-wrap:has(.english-name) .lp-comp { max-width: 11.35em; }
+.C header:has(.english-name) .scene-0 { background-size: contain; background-position: right bottom; }
 .C article.card header { height: auto; min-height: max(116px, calc(49.16cqw - var(--trim))); }
 .C header.has-photo .heading { padding: 10px 46% 10px var(--side); }
 .C header.has-photo #portrait { max-height: 44cqw; top: 50%; transform: translateY(-50%); }

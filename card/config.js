@@ -8,7 +8,8 @@ window.HUA_CARD_CONFIG = Object.freeze({
   chapterName: "BNI 華都更分會",
   // 僅供電子名片選用，不列入分會的中央會員統計。專業別與公司依 BNI 華地產會員頁。
   cardDirector: Object.freeze({
-    memberNo: "000", name: "邱碩鈺", alias: "邱愛莉", role: "董顧",
+    memberNo: "000", name: "邱碩鈺Ellie Chiu", role: "董顧",
+    aliases: Object.freeze(["邱碩鈺", "邱愛莉", "邱碩鈺 Ellie Chiu"]),
     profession: "房地產規劃顧問", company: "好事一二三股份有限公司 House123"
   }),
   meetingTime: "07:00–09:00",

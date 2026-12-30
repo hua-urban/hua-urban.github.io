@@ -8,6 +8,7 @@ window.HUA_CARD_DATA = Object.freeze({
       main: "#0D3D38",
       accent: "#CF2030",
       flexHero: "https://hua-urban.com/card/assets/flex-a.jpg",
+      scenes: [null, null, "assets/chapter-a.jpg", "assets/invite-a.jpg"],
       chainScenes: {
         A: "assets/chain-a-a.jpg",
         B: "assets/chain-a-b.jpg",
@@ -41,6 +42,7 @@ window.HUA_CARD_DATA = Object.freeze({
       main: "#113264",
       accent: "#CF2030",
       flexHero: "https://hua-urban.com/card/assets/flex-b.jpg",
+      scenes: [null, null, "assets/chapter-b.jpg", "assets/invite-b.jpg"],
       chainScenes: {
         A: "assets/chain-b-a.jpg",
         B: "assets/chain-b-b.jpg",

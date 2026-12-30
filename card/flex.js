@@ -111,6 +111,25 @@ window.HuaCardFlex = (() => {
     if (theme.chainScenes[code] !== expected || !safeHttpsUrl(cfg.publicUrl, "")) {
       throw new Error("產業鏈圖片路徑不符合模板設定，請確認圖片檔案。");
     }
+    return templateAssetUrl(expected, cfg);
+  }
+
+  // 依卡片用途取得固定圖檔，不依產業鏈的數量或排列取圖。
+  function closingSceneUrl(theme, index, cfg) {
+    if (!["A", "B", "C"].includes(theme.code) || ![2, 3].includes(index)) {
+      throw new Error("分會或例會的圖片模板無效，請確認網站設定。");
+    }
+    const expected = theme.code === "C"
+      ? "assets/bg-c" + (index + 1) + ".png"
+      : "assets/" + (index === 2 ? "chapter-" : "invite-") + theme.code.toLowerCase() + ".jpg";
+    const configured = theme.scenes?.[index];
+    if (configured != null && configured !== expected) {
+      throw new Error("分會或例會圖片路徑不符合模板設定，請確認圖片檔案。");
+    }
+    return templateAssetUrl(expected, cfg);
+  }
+
+  function templateAssetUrl(expected, cfg) {
     const base = new URL(cfg.publicUrl);
     base.search = "";
     base.hash = "";
@@ -118,7 +137,7 @@ window.HuaCardFlex = (() => {
     const url = new URL(expected, base);
     if (url.origin !== base.origin || url.protocol !== "https:" ||
         url.pathname !== base.pathname + expected) {
-      throw new Error("產業鏈圖片必須位於名片網站的 assets 目錄。");
+      throw new Error("模板圖片必須位於名片網站的 assets 目錄。");
     }
     return url.href;
   }
@@ -425,36 +444,39 @@ window.HuaCardFlex = (() => {
       footer: commonFooter
     };
 
+    // 同一組圖文規則套用到產業鏈、分會和邀請頁。紅底圖左側保留給可讀的白字。
+    function illustratedHeading(url, labels, whiteLabels) {
+      if (!url) return labels;
+      const image = { type: "image", url, size: "full", aspectRatio: "15:7", aspectMode: "cover" };
+      if (theme.code === "A") return [image, ...labels];
+      if (theme.code === "B") return [...labels, image];
+      return [{
+        type: "box", layout: "vertical", paddingAll: "0px", backgroundColor: "#CF2030",
+        contents: [
+          { ...image, aspectRatio: "1080:531" },
+          {
+            type: "box", layout: "vertical", position: "absolute",
+            offsetTop: "20%", offsetStart: "5%", offsetEnd: "52%", spacing: "xs",
+            contents: whiteLabels.map(label => ({ ...label, color: "#FFFFFF", wrap: true }))
+          }
+        ]
+      }];
+    }
+
     const chainCards = chains.map((chain, index) => {
       const sceneUrl = chainSceneUrl(theme, codes[index], cfg);
       const pageText = { type: "text", text: page(index + 2) + "   我的產業鏈", size: "xs", color: accentColor, weight: "bold" };
       const title = { type: "text", text: chain.fullName, size: "xl", weight: "bold", color: mainColor, wrap: true };
-      let heading = [pageText, title];
-      if (sceneUrl && theme.code === "A") {
-        heading = [{ type: "image", url: sceneUrl, size: "full", aspectRatio: "15:7", aspectMode: "cover" }, pageText, title];
-      } else if (sceneUrl && theme.code === "B") {
-        heading = [pageText, title, { type: "image", url: sceneUrl, size: "full", aspectRatio: "15:7", aspectMode: "cover" }];
-      } else if (sceneUrl && theme.code === "C") {
-        if (typeof chain.nameLine1 !== "string" || typeof chain.nameLine2 !== "string" ||
-            !chain.nameLine1.trim() || !chain.nameLine2.trim()) {
-          throw new Error("產業鏈標題資料不足，請重新載入名片。");
-        }
-        heading = [{
-          type: "box", layout: "vertical", paddingAll: "0px",
-          contents: [
-            { type: "image", url: sceneUrl, size: "full", aspectRatio: "1080:531", aspectMode: "cover" },
-            {
-              type: "box", layout: "vertical", position: "absolute",
-              offsetTop: "20%", offsetStart: "5%", offsetEnd: "52%", spacing: "xs",
-              contents: [
-                { ...pageText, color: "#FFFFFF", wrap: true },
-                { type: "text", text: chain.nameLine1, size: "md", weight: "bold", color: "#FFFFFF", wrap: true },
-                { type: "text", text: chain.nameLine2, size: "md", weight: "bold", color: "#FFFFFF", wrap: true }
-              ]
-            }
-          ]
-        }];
+      if (sceneUrl && theme.code === "C" &&
+          (typeof chain.nameLine1 !== "string" || typeof chain.nameLine2 !== "string" ||
+           !chain.nameLine1.trim() || !chain.nameLine2.trim())) {
+        throw new Error("產業鏈標題資料不足，請重新載入名片。");
       }
+      const heading = illustratedHeading(sceneUrl, [pageText, title], [
+        pageText,
+        { type: "text", text: chain.nameLine1, size: "md", weight: "bold" },
+        { type: "text", text: chain.nameLine2, size: "md", weight: "bold" }
+      ]);
       return {
         type: "bubble",
         size: "mega",
@@ -476,6 +498,16 @@ window.HuaCardFlex = (() => {
       };
     });
 
+    const chapterTitle = { type: "text", text: "BNI 華都更分會", size: "lg", weight: "bold", color: mainColor, wrap: true };
+    const chapterTopic = { type: "text", text: "以都市更新為主題的商務分會", size: "sm", weight: "bold", color: mainColor, wrap: true };
+    const chapterPage = { type: "text", text: page(total - 1), size: "xs", weight: "bold", color: accentColor };
+    const chapterHeading = illustratedHeading(closingSceneUrl(theme, 2, cfg), [
+      chapterPage, chapterTitle, chapterTopic
+    ], [
+      { ...chapterPage, text: chapterPage.text + "   BNI" },
+      { ...chapterTitle, text: "華都更分會", size: "md" }
+    ]);
+    if (theme.code === "C") chapterHeading.push(chapterTopic);
     const card3 = {
       type: "bubble",
       size: "mega",
@@ -484,8 +516,7 @@ window.HuaCardFlex = (() => {
         layout: "vertical",
         spacing: "sm",
         contents: [
-          { type: "text", text: page(total - 1) + "   BNI 華都更分會", size: "xs", color: accentColor, weight: "bold" },
-          { type: "text", text: "以都市更新為主題的商務分會", size: "lg", weight: "bold", color: mainColor, wrap: true },
+          ...chapterHeading,
           { type: "text", text: "我們做都更和老屋改建。設計、建材、法律、金融，碰到案子互相引薦。", size: "sm", color: "#444444", wrap: true },
           { type: "text", text: "50 多位夥伴，五條產業鏈：", size: "sm", weight: "bold", color: mainColor, wrap: true },
           { type: "box", layout: "vertical", spacing: "xs", margin: "sm", contents: lib.chapterChains.map((c) => ({ type: "text", text: "• " + c, size: "sm", color: "#222222", wrap: true })) },
@@ -503,6 +534,14 @@ window.HuaCardFlex = (() => {
       }
     };
 
+    const invitePage = { type: "text", text: page(total), size: "xs", color: accentColor, weight: "bold" };
+    const inviteQuestion = { type: "text", text: "想多認識華都更？", size: "sm", color: accentColor, weight: "bold", wrap: true };
+    const inviteTitle = { type: "text", text: "來線上例會坐坐", size: "xl", weight: "bold", color: mainColor, wrap: true };
+    const inviteHeading = illustratedHeading(closingSceneUrl(theme, 3, cfg), [
+      { ...inviteQuestion, text: invitePage.text + "   " + inviteQuestion.text }, inviteTitle
+    ], [
+      invitePage, { ...inviteQuestion, size: "xs" }, { ...inviteTitle, size: "sm" }
+    ]);
     const card4 = {
       type: "bubble",
       size: "mega",
@@ -511,8 +550,7 @@ window.HuaCardFlex = (() => {
         layout: "vertical",
         spacing: "sm",
         contents: [
-          { type: "text", text: page(total) + "   想多認識華都更？", size: "xs", color: accentColor, weight: "bold" },
-          { type: "text", text: "來線上例會坐坐", size: "xl", weight: "bold", color: mainColor, wrap: true },
+          ...inviteHeading,
           { type: "text", text: "先來聽一次，認識做都更和老屋改建的夥伴。在家用電腦或手機就能參加。", size: "sm", color: "#444444", wrap: true },
           {
             type: "box",

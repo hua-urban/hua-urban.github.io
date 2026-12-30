@@ -345,17 +345,20 @@
     return scene;
   }
 
-  function buildChainScene(theme, code) {
-    const scene = buildScene(theme, 1);
+  // 場景跟著卡片用途走，複選或改變順序都不影響分會與例會用圖。
+  function illustratedScene(theme, cardIndex, src, pageIndex) {
+    const scene = buildScene(theme, cardIndex);
     scene.setAttribute("aria-hidden", "true");
-    const src = theme.chainScenes?.[code];
     if (!src) return scene;
-    // 以產業鏈代號選景。換順序不換圖，圖檔未載入時仍有原來的場景可看。
-    const img = el("img", "chain-art");
+    const img = el("img", cardIndex === 1 ? "chain-art" : "closing-art");
     img.alt = "";
     img.decoding = "async";
-    const fallback = scene.style.backgroundImage || "";
-    scene.style.backgroundImage = "none";
+    if (pageIndex === state.currentCard) img.fetchPriority = "high";
+    // A、B 保留同一幅圖的原始圖集做備援。C 若獨立圖檔失效，保留同款紅底建築。
+    const fallback = theme.code === "C" && cardIndex >= 2
+      ? 'url("' + theme.scenes[0] + '")' : scene.style.backgroundImage;
+    // 前兩款的圖集會隨封面載入，獨立圖尚未解碼時也能顯示同一個場景。
+    if (cardIndex === 1 || theme.code === "C") scene.style.backgroundImage = "none";
     img.addEventListener("error", () => {
       img.hidden = true;
       scene.style.backgroundImage = fallback;
@@ -378,6 +381,15 @@
     return p;
   }
 
+  // 表單與名片使用同一個姓名字串，避免英文姓氏在窄螢幕單獨換行。
+  function nameHeading(tag, className, name) {
+    const match = /^([\u3400-\u9fff]{2,5})([A-Za-z]+(?: [A-Za-z]+)+)$/.exec(name);
+    if (!match || name !== CFG.cardDirector?.name) return el(tag, className, name);
+    const heading = el(tag, className, match[1]);
+    heading.append(el("span", "english-name", match[2]));
+    return heading;
+  }
+
   function renderTemplateDeck(profile) {
     const theme = LIB.themes[profile.theme] || LIB.themes.A;
     const codes = FLEX.chainCodes(profile, LIB);
@@ -396,7 +408,7 @@
     h1.append(buildScene(theme, 0, safePhoto, profile.name || "頭像"));
     const hd1 = el("div", "heading");
     const person = el("div", "person");
-    person.append(el("h1", null, profile.name || "華都更夥伴"));
+    person.append(nameHeading("h1", null, profile.name || "華都更夥伴"));
     const pComp = el("p");
     pComp.append(el("span", "company", profile.company || "BNI 華都更分會"));
     person.append(pComp);
@@ -444,7 +456,7 @@
       c2.dataset.chain = code;
       c2.setAttribute("aria-label", "我的產業鏈・" + chain.fullName);
       const h2 = el("header");
-      h2.append(buildChainScene(theme, code));
+      h2.append(illustratedScene(theme, 1, theme.chainScenes?.[code], i + 1));
       const hd2 = el("div", "heading");
       const title2 = el("h2");
       title2.append(el("small", null, "我的產業鏈"), document.createTextNode(chain.nameLine1), el("br", "split"), document.createTextNode(chain.nameLine2));
@@ -471,7 +483,7 @@
     const c3 = el("article", "card");
     c3.setAttribute("aria-label", "華都更");
     const h3 = el("header");
-    h3.append(buildScene(theme, 2));
+    h3.append(illustratedScene(theme, 2, theme.scenes?.[2], total - 2));
     const hd3 = el("div", "heading");
     const title3 = el("h2", "chapter-name");
     title3.append(el("span", null, "BNI "), document.createTextNode("華都更分會"));
@@ -497,7 +509,7 @@
     const c4 = el("article", "card");
     c4.setAttribute("aria-label", "邀請例會");
     const h4 = el("header");
-    h4.append(buildScene(theme, 3));
+    h4.append(illustratedScene(theme, 3, theme.scenes?.[3], total - 1));
     const hd4 = el("div", "heading");
     const title4 = el("h2", "hook");
     title4.append(el("small", null, "想多認識華都更？"), document.createTextNode("來線上例會坐坐"));
@@ -775,7 +787,7 @@
   function cardRoster(members) {
     const director = CFG.cardDirector;
     if (!director || offline || !members.length) return members;
-    const names = [director.name, director.alias];
+    const names = [director.name, ...(director.aliases || [])];
     const duplicate = members.some(m => m && (
       normMemberNo(m.memberNo) === director.memberNo ||
       names.includes(m.name) ||
@@ -845,7 +857,7 @@
         opt.dataset.memberName = m.name;
         opt.dataset.memberId = m.memberId || "";
         const label = m === CFG.cardDirector
-          ? m.name + "（" + m.alias + "）・" + m.role
+          ? m.name + "・" + m.role
           : m.name + (m.profession ? "（" + m.profession + "）" : "");
         opt.textContent = "NO." + opt.value + " " + label;
         sel.append(opt);
@@ -1003,7 +1015,7 @@
     const scene = el("div", "lp-scene");
     if (photo && code !== "C") { const img = el("img", "lp-photo"); img.src = photo; img.alt = name; scene.append(img); }
     const tw = el("div", "lp-title-wrap");
-    tw.append(el("div", "lp-name", name), el("div", "lp-comp", comp));
+    tw.append(nameHeading("div", "lp-name", name), el("div", "lp-comp", comp));
     head.append(scene, tw);
     if (photo && code === "C") { const img = el("img", "lp-photo"); img.src = photo; img.alt = name; head.append(img); }
     const body = el("div", "lp-body");
@@ -1784,6 +1796,12 @@
 
   function showCard(card, {owner = false, demo = false, synced = false, share = false} = {}) {
     state.viewId = normMemberNo(card.memberNo);
+    // 只更新 000 已知舊姓名的顯示。保留本人填過的專業、照片、勾選與儲存狀態。
+    const director = CFG.cardDirector;
+    if (director && state.viewId === director.memberNo && director.aliases?.includes(card.name) &&
+        (!state.rosterReady || findRosterMember(state.viewId) === director)) {
+      card = {...card, name:director.name};
+    }
     state.isOwnerView = owner;
     state.demo = demo;
     state.synced = synced;
