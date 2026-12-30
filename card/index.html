@@ -8,18 +8,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="BNI 華都更分會夥伴專屬電子名片：支援自己設計上傳圖卡或三款預設風格直接套用，一鍵分享到 LINE。">
 <title>BNI 華都更分會｜電子名片</title>
-<link rel="preconnect" href="https://static.line-scdn.net" crossorigin>
-<link rel="preconnect" href="https://script.google.com">
-<link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="preconnect" href="https://lh3.googleusercontent.com">
-<link rel="stylesheet" href="styles.css">
-<script defer src="https://static.line-scdn.net/liff/edge/versions/2.32.1/sdk.js"></script>
+<link rel="stylesheet" href="styles.css?v=e90a0007da">
 <script defer src="../assets/member-registry.js"></script>
 <script defer src="config.js"></script>
 <script defer src="chains.js"></script>
 <script defer src="prompts.js"></script>
-<script defer src="flex.js"></script>
-<script defer src="app.js"></script>
+<script defer src="flex.js?v=d50d41e3fa"></script>
+<script defer src="app.js?v=80bcc9791c"></script>
 </head>
 <body>
 <div id="bootLoader" class="boot-loader" aria-live="polite">
@@ -33,6 +28,7 @@
       <span id="syncBadge" class="owner-badge">雲端同步</span>
     </div>
     <div class="owner-actions">
+      <button type="button" class="pill-btn primary" id="btnExitDemo" hidden>返回建立頁</button>
       <button type="button" class="pill-btn" id="btnCopyLink">複製連結</button>
       <button type="button" class="pill-btn primary" id="btnEditCard">編輯名片</button>
     </div>
@@ -48,7 +44,8 @@
   <div class="onb-card">
     <span class="onb-eyebrow">BNI 華都更分會</span>
     <h1>建立我的電子名片</h1>
-    <p>選好編號，挑一種方式開始。</p>
+    <p id="welcomeText">選好編號，挑一種方式開始。</p>
+    <p id="rosterHint" class="info-box" role="status" hidden></p>
     <div class="field">
       <label for="onbMemberSelect">分會編號與姓名</label>
       <select id="onbMemberSelect">
@@ -59,7 +56,7 @@
       <button type="button" class="mode-card" id="btnClaimCustom">
         <span class="mode-badge">客製</span>
         <strong>我希望自己設計</strong>
-        <small>上傳自己做或 AI 生成的圖卡，末頁自動接上約喝咖啡。</small>
+        <small>上傳自己設計的圖卡，末頁可用自訂圖或邀約卡。</small>
       </button>
       <button type="button" class="mode-card" id="btnClaimTemplate">
         <span class="mode-badge alt">最快</span>
@@ -77,7 +74,16 @@
   </div>
 </div>
 
-<div id="deck">
+<div id="unavailable" class="onboarding" hidden>
+  <section class="onb-card" role="alert">
+    <span class="onb-eyebrow">BNI 華都更分會</span>
+    <h1>暫時無法顯示這張名片</h1>
+    <p id="unavailableReason"></p>
+    <button type="button" class="action share" id="btnRetry">重新讀取</button>
+    <a class="action site" id="backHome" href="./index.html">回到電子名片首頁</a>
+  </section>
+</div>
+<div id="deck" hidden>
   <main id="cardMain" class="A">
     <section id="rail" class="rail" tabindex="0" aria-label="華都更電子名片，左右滑動切換"></section>
     <div class="tools">
@@ -112,6 +118,8 @@
       </div>
     </div>
 
+    <p class="prompt-tip">切換製作方式會保留另一種方式上次存好的圖片。新選的圖片請在原本的製作方式按「儲存名片」。</p>
+
     <!-- ── 區塊 A：基本資料（兩種模式共用） ── -->
     <div class="field">
       <label for="fCompany">公司／品牌</label>
@@ -134,7 +142,7 @@
     <div id="customSection" class="section-box" hidden>
       <div class="sec-head">
         <h3>上傳你的名片圖片</h3>
-        <small>第 1 張為封面，第 2 張起想放幾張就傳幾張。</small>
+        <small>上傳封面和最多 8 張介紹圖，再選擇末頁樣式。建議使用直式 2：3，其他比例會自動補白。</small>
       </div>
 
       <div class="field">
@@ -267,6 +275,7 @@
       <small>LINE 主頁 → 加好友 → 行動條碼 → 複製連結</small>
     </div>
 
+    <p class="prompt-tip" id="saveHint"></p>
     <p id="editErr" class="err-box" role="alert" hidden></p>
     <div class="dlg-actions">
       <button type="button" class="btn-sec" data-close>取消</button>

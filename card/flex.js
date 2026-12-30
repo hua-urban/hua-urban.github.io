@@ -16,6 +16,27 @@ window.HuaCardFlex = (() => {
     return fallback || "";
   }
 
+  function imageUrl(raw, label, required = false) {
+    if (raw == null || (typeof raw === "string" && !raw.trim())) {
+      if (required) throw new Error(label + "缺少圖片，請先上傳並儲存。");
+      return "";
+    }
+    const url = safeHttpsUrl(raw, "");
+    if (!url) throw new Error(label + "必須是已上傳的 HTTPS 圖片網址，請先上傳並儲存。");
+    return url;
+  }
+
+  function checkPayload(message) {
+    const carousel = message.contents;
+    if (carousel.contents.some(bubble => bytes(bubble) > 30000)) {
+      throw new Error("單張名片分享資料超過 LINE 30 KB 上限，請精簡該頁內容。");
+    }
+    if (bytes(carousel) > 50000) {
+      throw new Error("整組名片分享資料超過 LINE 50 KB 上限，請減少圖卡張數或精簡文字。");
+    }
+    return message;
+  }
+
   function safeTelUrl(phone) {
     if (typeof phone !== "string") return "";
     const digits = phone.replace(/[^\d+]/g, "");
@@ -61,11 +82,16 @@ window.HuaCardFlex = (() => {
     const coffeeHeadline = (custom.coffeeHeadline || "想約喝杯咖啡認識我？").trim().slice(0, 30);
     const coffeeNote = (custom.coffeeNote || "有興趣聊聊合作，隨時約我喝杯咖啡。").trim().slice(0, 90);
 
-    const coverHttps = safeHttpsUrl(custom.coverUrl, "") || safeHttpsUrl(profile.photo, "") || lib.themes.A.flexHero;
-    const slidesHttps = (Array.isArray(custom.slides) ? custom.slides : [])
-      .map((u) => safeHttpsUrl(u, ""))
-      .filter(Boolean)
-      .slice(0, 8);
+    const coverHttps = imageUrl(custom.coverUrl, "封面", true);
+    if (custom.slides != null && !Array.isArray(custom.slides)) {
+      throw new Error("內頁圖片清單格式錯誤，請重新儲存圖卡。");
+    }
+    const slides = custom.slides || [];
+    if (slides.length > 8) {
+      throw new Error("內頁圖片超過 8 張，整組名片最多 10 張，請先調整。");
+    }
+    const slidesHttps = Array.from(slides, (u, i) => imageUrl(u, "第 " + (i + 2) + " 張圖片", true));
+    const endCoverHttps = imageUrl(custom.endCoverUrl, "末頁圖片");
 
     const bubbles = [];
     const barPad = {
@@ -140,7 +166,6 @@ window.HuaCardFlex = (() => {
       });
     });
 
-    const endCoverHttps = safeHttpsUrl(custom.endCoverUrl, "");
     if (endCoverHttps) {
       // 自訂末頁圖卡：維持單排清爽底欄，與第 1 張完全等高齊平、不再擠三顆按鈕
       const endRow = [];
@@ -231,7 +256,10 @@ window.HuaCardFlex = (() => {
               contents: [
                 { type: "text", text: name + "｜" + profession, size: "sm", weight: "bold", color: mainColor, wrap: true },
                 { type: "text", text: company, size: "xs", color: "#555555", wrap: true },
-                { type: "text", text: "每週三 " + cfg.meetingTime + " 線上例會（邀請人請填「" + name + "」）", size: "xs", color: "#666666", wrap: true }
+                ...(profile.specialty ? [{ type: "text", text: "專長服務：" + profile.specialty, size: "xs", color: "#555555", wrap: true }] : []),
+                ...(profile.phone ? [{ type: "text", text: "手機：" + profile.phone, size: "xs", color: "#555555", wrap: true }] : []),
+                ...(profile.email ? [{ type: "text", text: "Email：" + profile.email, size: "xs", color: "#555555", wrap: true }] : []),
+                { type: "text", text: "每週三 " + cfg.meetingTime + " 線上例會（" + cfg.socialTime + " 交流），報名表邀請人請填「" + name + "」。", size: "xs", color: "#666666", wrap: true }
               ]
             }
           ]
@@ -250,15 +278,21 @@ window.HuaCardFlex = (() => {
       altText: name + "｜" + company + "・" + coffeeHeadline,
       contents: { type: "carousel", contents: bubbles }
     };
-    if (bytes(message.contents) > 50000) {
-      throw new Error("名片分享資料超過 LINE 上限，請減少圖卡張數或精簡文字。");
-    }
-    return message;
+    return checkPayload(message);
   }
 
   function buildTemplate(profile, cfg, lib) {
-    const theme = lib.themes[profile.theme] || lib.themes.A;
-    const chain = lib.chains[profile.chainCode] || lib.chains.E;
+    const has = (items, key) => Object.prototype.hasOwnProperty.call(items, key);
+    if ((profile.theme && !has(lib.themes, profile.theme)) ||
+        (profile.chainCode && !has(lib.chains, profile.chainCode))) {
+      throw new Error("選取的模板或產業鏈不存在，請重新選擇後再分享。");
+    }
+    const theme = lib.themes[profile.theme || "A"];
+    const chain = lib.chains[profile.chainCode || "E"];
+    if (!theme || !chain || !Array.isArray(chain.steps) || !Array.isArray(lib.chapterChains)) {
+      throw new Error("模板或產業鏈資料不足，請重新載入名片後再分享。");
+    }
+    const heroUrl = imageUrl(theme.flexHero, "模板建築背景", true);
 
     const mainColor = theme.main || "#0D3D38";
     const accentColor = theme.accent || "#CF2030";
@@ -269,12 +303,13 @@ window.HuaCardFlex = (() => {
     const telUrl = safeTelUrl(profile.phone);
     const guestUrl = safeHttpsUrl(cfg.guestUrl, "https://hua-urban.com/guest/");
     const siteUrl = safeHttpsUrl(cfg.siteUrl, "https://hua-urban.com/");
+    const photoUrl = imageUrl(profile.photo, "個人照片");
 
     const name = (profile.name || "華都更夥伴").trim().slice(0, 30);
     const company = (profile.company || "BNI 華都更分會").trim().slice(0, 48);
     const profession = (profile.profession || "都市更新與房產協作").trim().slice(0, 48);
     const slogan = (profile.slogan || "專業引薦，一起把好案子做好").trim().slice(0, 72);
-    const specialty = (profile.specialty || profession).trim().slice(0, 48);
+    const specialty = (profile.specialty || profession).trim().slice(0, 60);
 
     const footerButtons = [];
     if (lineUrl) {
@@ -309,7 +344,7 @@ window.HuaCardFlex = (() => {
       size: "mega",
       hero: {
         type: "image",
-        url: theme.flexHero,
+        url: heroUrl,
         size: "full",
         aspectRatio: "20:10",
         aspectMode: "cover",
@@ -323,6 +358,7 @@ window.HuaCardFlex = (() => {
           { type: "text", text: "01 / 04   BNI 華都更分會", size: "xs", color: accentColor, weight: "bold" },
           { type: "text", text: name, size: "xxl", weight: "bold", color: mainColor, wrap: true },
           { type: "text", text: company, size: "sm", color: "#333333", wrap: true },
+          ...(photoUrl ? [{ type: "image", url: photoUrl, size: "md", aspectRatio: "1:1", aspectMode: "cover" }] : []),
           { type: "text", text: "專業別：" + profession, size: "sm", color: mainColor, weight: "bold", wrap: true, margin: "sm" },
           { type: "text", text: slogan.replace(/\n+/g, " "), size: "md", color: "#1A211E", weight: "bold", wrap: true, margin: "md" },
           ...(contactLines.length ? [{ type: "separator", margin: "md" }, { type: "box", layout: "vertical", spacing: "xs", margin: "sm", contents: contactLines }] : [])
@@ -344,6 +380,7 @@ window.HuaCardFlex = (() => {
           { type: "text", text: chain.lead, size: "sm", color: "#444444", wrap: true, margin: "sm" },
           { type: "separator", margin: "md" },
           { type: "box", layout: "vertical", spacing: "xs", margin: "sm", contents: chain.steps.map(([h, d]) => ({ type: "text", text: h + "：" + d, size: "sm", color: "#222222", wrap: true })) },
+          ...(chain.tail ? [{ type: "text", text: chain.tail, size: "sm", color: "#444444", wrap: true }] : []),
           { type: "separator", margin: "md" },
           { type: "text", text: "找我處理：" + specialty, size: "sm", weight: "bold", color: accentColor, wrap: true, margin: "sm" }
         ]
@@ -362,8 +399,9 @@ window.HuaCardFlex = (() => {
           { type: "text", text: "03 / 04   BNI 華都更分會", size: "xs", color: accentColor, weight: "bold" },
           { type: "text", text: "以都市更新為主題的商務分會", size: "lg", weight: "bold", color: mainColor, wrap: true },
           { type: "text", text: "我們做都更和老屋改建。設計、建材、法律、金融，碰到案子互相引薦。", size: "sm", color: "#444444", wrap: true },
+          { type: "text", text: "50 多位夥伴，五條產業鏈：", size: "sm", weight: "bold", color: mainColor, wrap: true },
           { type: "box", layout: "vertical", spacing: "xs", margin: "sm", contents: lib.chapterChains.map((c) => ({ type: "text", text: "• " + c, size: "sm", color: "#222222", wrap: true })) },
-          { type: "text", text: "加入華都更，大家都更好了", size: "sm", weight: "bold", color: mainColor, align: "center", margin: "md" }
+          { type: "text", text: "加入華都更　大家都更好了", size: "sm", weight: "bold", color: mainColor, align: "center", margin: "md" }
         ]
       },
       footer: {
@@ -401,7 +439,7 @@ window.HuaCardFlex = (() => {
               { type: "text", text: cfg.socialTime + " 開始商務交流", size: "xs", color: "#555555", align: "center" }
             ]
           },
-          { type: "text", text: "報名表的邀請人請填「" + name + "」", size: "sm", weight: "bold", color: mainColor, wrap: true, margin: "md" }
+          { type: "text", text: "報名表的邀請人請填「" + name + "」。想先問問，直接找我就好。", size: "sm", weight: "bold", color: mainColor, wrap: true, margin: "md" }
         ]
       },
       footer: {
@@ -410,7 +448,7 @@ window.HuaCardFlex = (() => {
         spacing: "sm",
         contents: [
           { type: "button", style: "primary", color: accentColor, height: "sm", action: { type: "uri", label: "預約來賓體驗", uri: guestUrl } },
-          { type: "button", style: "link", height: "sm", color: mainColor, action: { type: "uri", label: "打開 " + name + " 的名片", uri: shareUrl } }
+          { type: "button", style: "link", height: "sm", color: mainColor, action: { type: "uri", label: "打開完整名片", uri: shareUrl } }
         ]
       }
     };
@@ -420,16 +458,35 @@ window.HuaCardFlex = (() => {
       altText: name + "｜" + company + "・BNI 華都更電子名片",
       contents: { type: "carousel", contents: [card1, card2, card3, card4] }
     };
-    if (bytes(message.contents) > 50000) {
-      throw new Error("名片分享資料超過 LINE 大小上限，請精簡文字後再試。");
-    }
-    return message;
+    return checkPayload(message);
   }
 
   function build(profile, config, dataLib) {
     const cfg = config || window.HUA_CARD_CONFIG;
     const lib = dataLib || window.HUA_CARD_DATA;
-    if (profile && profile.mode === "custom") {
+    if (!profile || typeof profile !== "object" || !cfg) {
+      throw new Error("名片或模板資料不足，請重新載入名片後再分享。");
+    }
+    if (profile.mode !== "custom" && (!lib || !lib.themes || !lib.chains)) {
+      throw new Error("模板資料不足，請重新載入名片後再分享。");
+    }
+    const hasValue = value => value != null && (typeof value !== "string" || !!value.trim());
+    if (!safeHttpsUrl(cfg.publicUrl, "")) {
+      throw new Error("完整名片網址必須是有效的 HTTPS 網址，請確認網站設定。");
+    }
+    if (hasValue(profile.lineUrl) && !normalizeLineUrl(profile.lineUrl)) {
+      throw new Error("LINE 連結或 ID 格式錯誤，請編輯名片後再分享。");
+    }
+    if (profile.mode === "custom" && hasValue(profile.bookingUrl) && !safeHttpsUrl(profile.bookingUrl, "")) {
+      throw new Error("咖啡預約連結必須是有效的 HTTPS 網址，請編輯後再分享。");
+    }
+    if (hasValue(cfg.guestUrl) && !safeHttpsUrl(cfg.guestUrl, "")) {
+      throw new Error("例會預約網址必須是有效的 HTTPS 網址，請確認網站設定。");
+    }
+    if (hasValue(cfg.siteUrl) && !safeHttpsUrl(cfg.siteUrl, "")) {
+      throw new Error("分會網站網址必須是有效的 HTTPS 網址，請確認網站設定。");
+    }
+    if (profile.mode === "custom") {
       return buildCustom(profile, cfg, lib);
     }
     return buildTemplate(profile, cfg, lib);

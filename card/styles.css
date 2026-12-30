@@ -815,3 +815,118 @@ body:has(dialog[open]) { overflow: hidden; }
   pointer-events: none;
   z-index: 30;
 }
+
+/* 較窄的手機仍可看完整圖片。超長文字可向下捲動，整頁不跟著輪播橫移。 */
+nav.dots { max-width: 100%; min-width: 0; }
+nav.dots button { min-width: 0; flex: 0 1 44px; }
+#ownerLabel, .card, .live-preview, .share-item, .field, .form-grid, .section-box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.field select, .field input, .field textarea { max-width: 100%; min-width: 0; font-size: 16px; }
+.contact p > span, .company, .person h1, .share-item > span { min-width: 0; }
+.person { grid-template-columns: minmax(0, 1fr); }
+.C article.card header { height: auto; min-height: max(116px, calc(49.16cqw - var(--trim))); }
+.C header.has-photo .heading { padding: 10px 46% 10px var(--side); }
+.C header.has-photo #portrait { max-height: 44cqw; top: 50%; transform: translateY(-50%); }
+.lp-C .lp-head.has-photo .lp-title-wrap { max-width: 61%; }
+.custom-media-wrap { background: #f3f1ed; }
+.image-error { display: grid; place-content: center; height: 100%; padding: 1.75em; font-size: 15px; }
+.slide-meta, .coffee-pill, .coffee-end-box small, .prompt-box { font-size: 13px; }
+.btn-copy-prompt { min-height: 44px; }
+.slide-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+.mini-op { width: 36px; }
+@media (max-width: 398px) {
+  .slide-row { grid-template-columns: auto minmax(0, 1fr); }
+  .slide-mini { grid-row: 1 / 3; }
+  .mini-op { width: 44px; }
+}
+.custom-media-img { object-fit: contain; }
+.owner-id { min-width: 0; flex-wrap: wrap; gap: 2px 8px; }
+.owner-actions { flex: none; gap: 5px; }
+.owner-badge, .coffee-eyebrow, .prompt-tip, .theme-sub, .field small, .sec-head small, .adv-opt summary,
+.share-item small, .onb-eyebrow, .demo-label, .mode-card small, .ms-btn small, .pt-btn, .ps-btn,
+.lp-comp, .lp-prof, .lp-bar, .lp-tag, .bizcard-guide, .slide-meta small { font-size: 13px; }
+.pill-btn, .qt-btn, .btn-pri, .btn-sec, .dlg-close, .mini-op, .pt-btn, .ps-btn { min-height: 44px; }
+.dlg-close { width: 44px; flex: none; }
+#notice { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+#editErr { scroll-margin-block: 66px 16px; }
+dialog[open] { overscroll-behavior: contain; }
+dialog .field :is(select, input, textarea) { scroll-margin-top: 80px; }
+
+@media (max-width: 1219px) {
+  body { padding-block: max(6px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-bottom)); }
+  .owner-bar { padding-block: 0; gap: 4px; margin-bottom: 6px; }
+  .owner-top { min-height: 44px; }
+  .owner-id { flex-direction: column; align-items: flex-start; line-height: 1.25; }
+  .owner-badge { padding: 1px 6px; }
+  .quick-themes { padding: 2px; }
+  .pill-btn { padding-inline: 10px; }
+  .tools { gap: 0; margin-top: 1px; }
+  #btnOwnerEditBottom { display: none; }
+
+  .single-row footer:has(.pair) {
+    display: grid;
+    grid-template-columns: .96fr .96fr 1.13fr;
+    column-gap: 5px;
+    padding-block: 7px 10px;
+  }
+  .single-row footer:has(.pair.one) { grid-template-columns: 1fr 1.1fr; }
+  .single-row .page, .single-row .footer-extra { grid-column: 1 / -1; }
+  .single-row .pair { display: contents; }
+  .single-row footer .action {
+    gap: 4px;
+    font-size: clamp(14px, 4.65cqw, 16px);
+    min-height: 44px;
+    padding: 4px 2px;
+  }
+  .single-row footer .symbol { width: 16px; height: 16px; }
+  .single-row footer .share { font-weight: 700; }
+
+  .snug .content { gap: 6px; padding-top: 8px; font-size: 15px; line-height: 1.42; }
+  .snug .A .heading { padding-top: 9px; }
+  .snug .B .heading { padding-block: 6px; min-height: 76px; }
+  .snug :is(.chain, .chapter) li { line-height: 1.34; }
+  .snug .chain li { padding-block: 1px; }
+  .snug .chain + p { line-height: 1.4; }
+  .snug .contact p { min-height: 36px; }
+  .snug .contact p:first-child { font-size: 16px; }
+  .snug :is(.topic, .callout, .motto) { font-size: 15px; }
+  .snug .C .person h1 { margin-bottom: 2px; }
+  .snug .C .person p { line-height: 1.43; }
+  .snug .C .person h1, .snug #deck h1 { font-size: clamp(28px, 9cqw, 33px); }
+  .snug #deck article:first-child .intro { gap: 8px; padding-block: 2px; }
+  .snug .C .prof { padding-top: 9px; }
+  .snug .page { margin-bottom: 4px; }
+  .snug .meeting { padding: 5px 0; }
+  .snug footer { padding-block: 6px 10px; }
+  .snug .time { font-size: clamp(28px, 9cqw, 34px); }
+  .snug .action { min-height: 44px; }
+  .snug .C article.card header { min-height: max(104px, calc(49.16cqw - var(--trim))); }
+  .snug .coffee-card-top { padding-block: 12px; gap: 4px; }
+  .snug .coffee-card-top h2 { font-size: 21px; }
+  .snug .coffee-profile-box, .snug .coffee-meet-box { padding: 8px 10px; gap: 2px; }
+
+  .shortest .content { font-size: 14px; line-height: 1.35; gap: 5px; padding-top: 6px; }
+  .shortest .chapter { gap: 0; margin-top: 1px; }
+  .shortest .chapter li { line-height: 1.32; }
+  .shortest .B .heading { padding-block: 4px; min-height: 68px; }
+  .shortest :is(.topic, .motto, .callout) { font-size: 14px; }
+  .shortest .content .chain b { font-size: 17px; }
+  .shortest .C article.card header { min-height: max(92px, calc(49.16cqw - var(--trim))); }
+  .shortest .A .heading { padding-top: 6px; }
+  .shortest footer, .shortest footer:has(.pair) { padding-block: 5px 8px; }
+  .shortest .page { line-height: 16px; }
+  .shortest .intro .quote { font-size: 20px; }
+  .shortest .time { font-size: 28px; }
+  .shortest .meeting { padding: 4px 0; }
+  .shortest .coffee-card-top { padding-block: 10px; gap: 2px; }
+  .shortest .coffee-profile-box, .shortest .coffee-meet-box { padding: 6px 9px; gap: 1px; }
+}
+@media (max-width: 359px) {
+  .single-row footer .action { gap: 2px; font-size: 13px; }
+  .single-row footer .action .symbol { width: 14px; height: 14px; }
+  .contact p:last-child { font-size: 13px; }
+  article.card { --side: 4.9%; }
+  .pill-btn { padding-inline: 7px; }
+}

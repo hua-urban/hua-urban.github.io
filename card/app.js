@@ -1,11 +1,17 @@
 "use strict";
 (() => {
-  const CFG = window.HUA_CARD_CONFIG;
+  const settings = window.HUA_CARD_CONFIG;
+  const localSite = window.location.protocol === "file:" ||
+    ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+  // 在本機打開正式檔案也不會上傳至分會後台。測試版只接受同站模擬服務。
+  const offline = localSite && !/^\/(?!\/)/.test(settings.apiUrl || "");
+  const CFG = offline ? { ...settings, apiUrl: "", liffId: "" } : settings;
   const LIB = window.HUA_CARD_DATA;
   const FLEX = window.HuaCardFlex;
   const PROMPTS = window.HuaCardPrompts;
   const LOCAL_PREFIX = "hua.ecard.v2:";
   const LOCAL_OWNER_KEY = "hua.ecard.v2:ownerNo";
+  const OWNER_RECORD = LOCAL_PREFIX + "savedByOwner";
 
   const $ = (id) => document.getElementById(id);
   const rail = $("rail");
@@ -24,6 +30,14 @@
     currentCard: 0,
     totalCards: 4,
     viewId: "",
+    demo: false,
+    previewTheme: "",
+    viewRevision: 0,
+    themeBusy: false,
+    readyToShare: false,
+    rosterReady: false,
+    rosterTask: null,
+    edit: null,
     isOwnerView: false,
     synced: false,
     liffApi: null,
@@ -34,7 +48,7 @@
     draftPhoto: "",
     draftCover: "",
     draftEndCover: "",
-    draftSlides: [], // [{ url, pendingDataUrl? }]
+    draftSlides: [],
     activePromptKey: "p1",
     promptSourceMode: "form", // "form" | "bizcard"
     promptStyleChoice: "auto", // "auto" or style id
@@ -94,13 +108,13 @@
   }
 
   function normMemberNo(raw) {
-    const digits = String(raw || "").replace(/\D/g, "");
-    return digits ? digits.padStart(3, "0") : "";
+    const digits = String(raw ?? "").trim();
+    return /^\d+$/.test(digits) ? digits.padStart(3, "0") : "";
   }
 
   function isSafeImgSrc(raw) {
     return typeof raw === "string" &&
-      (/^data:image\/(jpeg|png|webp);base64,/i.test(raw) || /^https:\/\//i.test(raw));
+      (/^data:image\/(jpeg|png|webp);base64,/i.test(raw) || Boolean(FLEX.safeHttpsUrl(raw, "")));
   }
 
   // ── 套用主題色票 ──
@@ -183,13 +197,30 @@
   }
 
   // ── 渲染：模式 1「自己設計（半身照封面＋自由多張圖卡＋固定想約喝杯咖啡認識我）」 ──
+  function customImage(src, alt, priority = false) {
+    const media = el("div", "custom-media-wrap");
+    const image = el("img", "custom-media-img");
+    image.alt = alt;
+    image.decoding = "async";
+    if (priority) image.fetchPriority = "high";
+    const unavailableImage = () => {
+      media.replaceChildren(el("p", "image-error", alt + "暫時無法顯示，請重新讀取或向分享者確認。"));
+    };
+    if (isSafeImgSrc(src)) {
+      image.onerror = unavailableImage;
+      image.src = src;
+      media.append(image);
+    } else unavailableImage();
+    return media;
+  }
+
   function renderCustomDeck(profile) {
     const custom = profile.custom || {};
     applyTheme("A", true);
     document.title = (profile.name || "夥伴") + "｜華都更電子名片";
     rail.setAttribute("aria-label", (profile.name || "夥伴") + "的電子名片，左右滑動切換");
 
-    const slides = (Array.isArray(custom.slides) ? custom.slides : []).filter(isSafeImgSrc);
+    const slides = Array.isArray(custom.slides) ? Array.from(custom.slides) : [];
     const total = 2 + slides.length; // 第 1 張封面 + N 張自訂圖 + 最後 1 張喝咖啡
     state.totalCards = total;
 
@@ -198,14 +229,7 @@
     // 第 1 張：半身照／自製封面（不疊字，保留純淨畫面）
     const coverCard = el("article", "card");
     coverCard.setAttribute("aria-label", "個人封面名片");
-    const media1 = el("div", "custom-media-wrap");
-    const coverSrc = isSafeImgSrc(custom.coverUrl) ? custom.coverUrl : (isSafeImgSrc(profile.photo) ? profile.photo : "assets/flex-a.jpg");
-    const img1 = el("img", "custom-media-img");
-    img1.src = coverSrc;
-    img1.fetchPriority = "high";
-    img1.decoding = "async";
-    img1.alt = (profile.name || "夥伴") + "封面照";
-    media1.append(img1);
+    const media1 = customImage(custom.coverUrl, (profile.name || "夥伴") + "封面照", true);
     coverCard.append(media1, buildFooter(0, total, profile, false));
     nodes.push(coverCard);
 
@@ -213,12 +237,7 @@
     slides.forEach((src, i) => {
       const card = el("article", "card");
       card.setAttribute("aria-label", "第 " + (i + 2) + " 張自訂圖卡");
-      const media = el("div", "custom-media-wrap");
-      const img = el("img", "custom-media-img");
-      img.src = src;
-      img.decoding = "async";
-      img.alt = (profile.name || "夥伴") + "介紹圖 " + (i + 2);
-      media.append(img);
+      const media = customImage(src, "第 " + (i + 2) + " 張介紹圖");
       card.append(media, buildFooter(i + 1, total, profile, false));
       nodes.push(card);
     });
@@ -226,18 +245,13 @@
     // 最後一張：若有上傳自己的末頁圖卡，直接滿版顯示該圖卡並於頁碼下方接上按鈕；未上傳則顯示系統預設喝咖啡卡
     const endCard = el("article", "card");
     endCard.setAttribute("aria-label", "預約與聯絡");
-    const endCoverSrc = isSafeImgSrc(custom.endCoverUrl) ? custom.endCoverUrl : "";
+    const endCoverSrc = custom.endCoverUrl || "";
     const bookingHref = FLEX.safeHttpsUrl(profile.bookingUrl, "");
     const lineHref = FLEX.normalizeLineUrl(profile.lineUrl);
     const telHref = FLEX.safeTelUrl(profile.phone);
 
     if (endCoverSrc) {
-      const mediaEnd = el("div", "custom-media-wrap");
-      const imgEnd = el("img", "custom-media-img");
-      imgEnd.src = endCoverSrc;
-      imgEnd.decoding = "async";
-      imgEnd.alt = (profile.name || "夥伴") + "末頁邀請卡";
-      mediaEnd.append(imgEnd);
+      const mediaEnd = customImage(endCoverSrc, (profile.name || "夥伴") + "末頁邀請卡");
 
       const extraBtns = [];
       const aGuest = el("a", "action reserve", "預約華都更線上例會");
@@ -525,20 +539,68 @@
     if (e.key === "ArrowLeft") { e.preventDefault(); go(state.currentCard - 1); }
   });
 
+  // 依可見高度量整組卡片。先合併聯絡列，再縮留白及場景圖，保留文字自然換行。
+  let fitFrame = 0;
+  function fitDeck() {
+    if (!state.profile || $("deck").hidden || editDialog.open || shareDialog.open) return;
+    const viewport = window.visualViewport;
+    if (viewport?.scale > 1.02) return;
+    const root = document.documentElement;
+    root.classList.remove("single-row", "snug", "shortest");
+    root.style.removeProperty("--trim");
+    const media = rail.querySelectorAll(".custom-media-wrap");
+    media.forEach(node => node.style.removeProperty("max-height"));
+    if (desktop.matches) return;
+    const height = Math.min(window.innerHeight, viewport?.height || window.innerHeight);
+    const space = height - (rail.getBoundingClientRect().top + window.scrollY)
+      - (cardMain.offsetHeight - rail.offsetHeight) - parseFloat(getComputedStyle(document.body).paddingBottom) - 3;
+    const over = () => Math.ceil(rail.getBoundingClientRect().height - space);
+    if (over() > 0) root.classList.add("single-row");
+    if (over() > 12) root.classList.add("snug");
+    if (over() > 45) root.classList.add("shortest");
+    if (media.length) {
+      const limits = Array.from(media, node => Math.max(236, Math.floor(space - node.nextElementSibling.offsetHeight)));
+      media.forEach((node, i) => { node.style.maxHeight = limits[i] + "px"; });
+    } else if (over() > 0) {
+      root.style.setProperty("--trim", over() + "px");
+    }
+  }
+
+  function scheduleFit() {
+    if (fitFrame || !window.requestAnimationFrame) return;
+    fitFrame = window.requestAnimationFrame(() => {
+      fitFrame = 0;
+      fitDeck();
+    });
+  }
+  window.addEventListener?.("resize", scheduleFit, {passive:true});
+  window.addEventListener?.("pageshow", scheduleFit);
+  window.visualViewport?.addEventListener("resize", scheduleFit, {passive:true});
+  document.fonts?.ready.then(scheduleFit);
+  editDialog.addEventListener("close", scheduleFit);
+  shareDialog.addEventListener("close", scheduleFit);
+
   function updateOwnerChrome() {
-    const showTopBar = state.isOwnerView && Boolean(state.profile);
+    scheduleFit();
+    const showTopBar = (state.isOwnerView || state.demo) && Boolean(state.profile);
     ownerBar.hidden = !showTopBar;
-    $("btnOwnerEditBottom").hidden = !showTopBar;
+    $("btnOwnerEditBottom").hidden = !state.isOwnerView || !showTopBar;
+    $("btnExitDemo").hidden = !state.demo && !(offline && state.isOwnerView);
+    $("btnEditCard").hidden = !state.isOwnerView;
+    $("btnEditCard").disabled = $("btnOwnerEditBottom").disabled = state.themeBusy;
+    $("btnCopyLink").hidden = !state.readyToShare;
+    $("btnCopyLink").disabled = state.themeBusy;
     if (showTopBar) {
       $("ownerLabel").textContent = "NO." + (state.profile.memberNo || "---") + " " + (state.profile.name || "");
-      $("syncBadge").textContent = state.profile.mode === "custom"
-        ? "自己設計版"
-        : (CFG.apiUrl ? (state.synced ? "已同步分會後台" : "預設模板") : "本機預覽");
+      $("syncBadge").textContent = state.demo ? "範例預覽"
+        : state.themeBusy ? "儲存中…" : state.synced ? "已同步分會後台"
+        : CFG.apiUrl ? "尚未同步" : "本機預覽";
       const isTemplate = state.profile.mode !== "custom";
       $("quickThemes").hidden = !isTemplate;
       if (isTemplate) {
         const curTheme = state.profile.theme || "A";
         $("quickThemes").querySelectorAll(".qt-btn").forEach((b) => {
+          b.disabled = state.themeBusy;
           b.setAttribute("aria-pressed", String(b.dataset.theme === curTheme));
         });
       }
@@ -546,74 +608,96 @@
   }
 
   // ── 瀏覽器端圖片縮圖壓縮（正方形頭像 400×400，自訂直式圖卡 720×1080 清晰 JPEG） ──
-  function compressImage(file, mode) {
-    return new Promise((resolve, reject) => {
+  async function compressImage(file, mode) {
+    if (file.type && !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      throw new Error("請選擇 JPG、PNG 或 WebP 圖片。");
+    }
+    const img = await new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("無法讀取圖片，請重選。"));
+      reader.onerror = reader.onabort = () => reject(new Error("無法讀取圖片，請重選。"));
       reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error("圖片格式不支援，請選 JPG、PNG 或 WebP。"));
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
-          if (mode === "avatar") {
-            const s = 400;
-            canvas.width = s;
-            canvas.height = s;
-            const minSide = Math.min(img.width, img.height);
-            const sx = Math.floor((img.width - minSide) / 2);
-            const sy = Math.floor((img.height - minSide) * 0.25);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, s, s);
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, s, s);
-            let q = 0.82;
-            let dataUrl = canvas.toDataURL("image/jpeg", q);
-            while (dataUrl.length > 42000 && q > 0.35) { q -= 0.1; dataUrl = canvas.toDataURL("image/jpeg", q); }
-            resolve(dataUrl);
-            return;
-          }
-          // 直式 2:3 清晰圖卡（最寬 720px、最高 1080px，保持原始比例居中裁切或等比縮放）
-          const targetW = 720;
-          const targetH = 1080;
-          canvas.width = targetW;
-          canvas.height = targetH;
-          ctx.fillStyle = "#181818";
-          ctx.fillRect(0, 0, targetW, targetH);
-          const scale = Math.max(targetW / img.width, targetH / img.height);
-          const sw = targetW / scale;
-          const sh = targetH / scale;
-          const sx = (img.width - sw) / 2;
-          const sy = (img.height - sh) * (mode === "cover" ? 0.2 : 0.5);
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
-          let q = 0.82;
-          let dataUrl = canvas.toDataURL("image/jpeg", q);
-          while (dataUrl.length > 260000 && q > 0.45) { q -= 0.08; dataUrl = canvas.toDataURL("image/jpeg", q); }
-          resolve(dataUrl);
-        };
-        img.src = reader.result;
+        const image = new Image();
+        image.onerror = () => reject(new Error("圖片格式不支援，請選 JPG、PNG 或 WebP。"));
+        image.onload = () => resolve(image);
+        image.src = reader.result;
       };
       reader.readAsDataURL(file);
     });
+    const avatar = mode === "avatar";
+    const canvas = document.createElement("canvas");
+    const w = canvas.width = avatar ? 400 : 720;
+    const h = canvas.height = avatar ? 400 : 1080;
+    const ctx = canvas.getContext("2d");
+    if (!ctx || !img.width || !img.height) throw new Error("無法處理圖片，請改選較小的檔案。");
+    try {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      if (avatar) {
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, Math.floor((img.width - side) / 2), Math.floor((img.height - side) / 4), side, side, 0, 0, w, h);
+      } else {
+        // 自製圖卡可能已含文字。以等比留白轉成 2:3，整張保留，不裁掉上下邊。
+        const scale = Math.min(w / img.width, h / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+      let q = 0.82;
+      let data = canvas.toDataURL("image/jpeg", q);
+      const limit = avatar ? 42000 : 260000;
+      while (data.length > limit && q > (avatar ? 0.35 : 0.45)) {
+        q -= avatar ? 0.10 : 0.08;
+        data = canvas.toDataURL("image/jpeg", q);
+      }
+      return data;
+    } catch (_) { throw new Error("圖片處理失敗，請改選較小的圖片。"); }
   }
 
   // ── API 呼叫 ──
+  function bounded(promise, ms, message, controller) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error(message));
+        controller?.abort();
+      }, ms);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  }
+
+  async function requestJson(url, options) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const submit = options.method === "POST";
+    const request = fetch(url, {...options, credentials:"omit", signal:controller?.signal}).then(res => {
+      if (!res.ok) throw new Error("名片後台暫時無法使用，請稍後再試。");
+      return res.json();
+    });
+    return bounded(request, submit ? 30000 : 12000,
+      submit ? "等待逾時，尚未確認是否已儲存。請先確認分會後台再重試。" : "暫時無法讀取名片。", controller);
+  }
+
   async function apiGet(params) {
     if (!CFG.apiUrl) return null;
-    const qs = new URLSearchParams(params).toString();
-    const res = await fetch(CFG.apiUrl + "?" + qs, { method: "GET", cache: "no-store", credentials: "omit" });
-    if (!res.ok) throw new Error("無法連線名片後台");
-    return res.json();
+    return requestJson(CFG.apiUrl + "?" + new URLSearchParams(params), {method:"GET", cache:"no-store"});
   }
 
   async function apiPost(payload) {
     if (!CFG.apiUrl) return null;
-    const res = await fetch(CFG.apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+    return requestJson(CFG.apiUrl, {
+      method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error("後端請求失敗，請稍後再試");
-    return res.json();
+  }
+
+  async function saveToCloud(profile) {
+    const result = await apiPost({
+      action:"save", lineUserId:state.lineUser?.userId || "",
+      lineDisplayName:state.lineUser?.displayName || "", card:profile
+    });
+    if (result?.ok !== true) throw new Error(typeof result?.error === "string" ? result.error : "後台未確認儲存，請稍後再試。");
+    const no = normMemberNo(profile.memberNo);
+    if ((result.card && !matchesMember(result.card, no)) ||
+        (result.memberNo != null && normMemberNo(result.memberNo) !== no)) {
+      throw new Error("後台回傳的編號不符，請先確認名片再重試。");
+    }
   }
 
   async function uploadImageToCloud(memberNo, slotName, dataUrl) {
@@ -624,10 +708,10 @@
       slot: slotName,
       dataUrl: dataUrl
     });
-    if (!res || !res.ok || !res.url) {
+    if (res?.ok !== true || !FLEX.safeHttpsUrl(res.url, "")) {
       throw new Error((res && res.error) || "圖片上傳至分會雲端失敗，請稍後再試。");
     }
-    return res.url;
+    return FLEX.safeHttpsUrl(res.url, "");
   }
 
   // ── 中央名冊與本機快取（24 小時快取，背景更新，絕不擋首屏顯示） ──
@@ -651,28 +735,42 @@
   }
 
   async function loadRoster() {
-    const cached = loadCachedRoster();
+    const cached = offline ? null : loadCachedRoster();
     if (cached) {
       state.roster = cached.members;
+      state.rosterReady = true;
       populateMemberSelects();
       if (Date.now() - (cached.ts || 0) < ROSTER_CACHE_TTL) return;
-    } else {
-      state.roster = Object.values(LIB.seeds).map((s) => ({
-        memberNo: s.memberNo, name: s.name, profession: s.profession, chains: [s.chainCode]
-      }));
-      populateMemberSelects();
     }
-    if (window.HuaMembers && typeof window.HuaMembers.load === "function") {
+    if (!cached) {
+      $("rosterHint").textContent = "正在讀取名冊，可以先看下方範例。";
+      $("rosterHint").hidden = false;
+    }
+    if (!offline && window.HuaMembers && typeof window.HuaMembers.load === "function") {
       try {
-        const res = await window.HuaMembers.load();
-        if (res && res.ok && res.snapshot && Array.isArray(res.snapshot.members)) {
+        const res = await bounded(window.HuaMembers.load(), 15000, "名冊讀取逾時。");
+        if (res?.ok && Array.isArray(res.snapshot?.members) && res.snapshot.members.length) {
           state.roster = res.snapshot.members;
+          state.rosterReady = true;
           saveCachedRoster(res.snapshot.members);
           populateMemberSelects();
+          $("rosterHint").hidden = true;
           return;
         }
       } catch (_) {}
     }
+    if (offline) {
+      state.roster = [
+        {memberNo:"901",name:"測試甲",profession:"測試規劃",chains:["E"]},
+        {memberNo:"902",name:"測試乙",profession:"測試設計",chains:["A"]}
+      ];
+      state.rosterReady = true;
+    }
+    populateMemberSelects();
+    $("rosterHint").textContent = offline ? "本機預覽，資料只存這台裝置，不會上傳或傳送名片。"
+      : cached ? "目前使用上次的名冊。請核對姓名與編號後再儲存。"
+      : "暫時讀不到名冊，請稍後重新整理。下方範例仍可瀏覽。";
+    $("rosterHint").hidden = false;
   }
 
   function findRosterMember(no) {
@@ -681,9 +779,12 @@
   }
 
   function populateMemberSelects() {
-    const list = state.roster.slice().sort((a, b) => a.memberNo.localeCompare(b.memberNo));
+    const list = state.roster.filter(m => m && normMemberNo(m.memberNo) && m.name)
+      .sort((a, b) => normMemberNo(a.memberNo).localeCompare(normMemberNo(b.memberNo)));
     [$("onbMemberSelect"), $("fMemberNo")].forEach((sel) => {
       if (!sel) return;
+      const prev = normMemberNo(sel.value);
+      const previous = sel.selectedOptions?.[0]?.dataset;
       sel.replaceChildren();
       const first = el("option", null, "請選擇分會編號與姓名");
       first.value = "";
@@ -691,35 +792,70 @@
       list.forEach((m) => {
         const opt = document.createElement("option");
         opt.value = normMemberNo(m.memberNo);
+        opt.dataset.memberName = m.name;
+        opt.dataset.memberId = m.memberId || "";
         opt.textContent = "NO." + opt.value + " " + m.name + (m.profession ? "（" + m.profession + "）" : "");
         sel.append(opt);
       });
+      const match = list.find(m => normMemberNo(m.memberNo) === prev);
+      if (prev && match && (!previous?.memberName || previous.memberName === match.name) &&
+          (!previous?.memberId || previous.memberId === match.memberId)) {
+        sel.value = prev;
+      } else if (prev && sel === $("fMemberNo") && editDialog.open && !state.edit?.saving) {
+        // 名冊變動時不把原來的資料移給新的人，也不代替使用者選擇第一筆。
+        sel.value = "";
+        setEditError("名冊已更新，請關閉編輯並重新確認分會編號與姓名。");
+      }
     });
+    $("onbMemberSelect").disabled = !list.length;
   }
 
-  function loadLocalProfile(no) {
-    try { const raw = localStorage.getItem(LOCAL_PREFIX + normMemberNo(no)); return raw ? JSON.parse(raw) : null; }
-    catch (_) { return null; }
+  function readLocal(key) {
+    try { return localStorage.getItem(key); } catch (_) { return null; }
+  }
+
+  function readRecord(key) {
+    try { return JSON.parse(readLocal(key) || "null"); } catch (_) { return null; }
+  }
+
+  function matchesMember(card, no) {
+    return !!(no && card && normMemberNo(card.memberNo) === no);
+  }
+
+  function savedOwner() {
+    const saved = readRecord(OWNER_RECORD);
+    if (saved?.card && normMemberNo(saved.card.memberNo)) return saved;
+    // 舊版在範例換色時也寫入本人編號，故 003、007 的舊快取不能自動認領。
+    const no = normMemberNo(readLocal(LOCAL_OWNER_KEY));
+    if (!no || no === "003" || no === "007") return null;
+    const card = readRecord(LOCAL_PREFIX + no);
+    return matchesMember(card, no) ? {card, synced:false} : null;
+  }
+
+  function cachedPublicCard(no) {
+    const p = readRecord(LOCAL_PREFIX + "public:" + no);
+    return matchesMember(p, no) ? p : null;
   }
 
   function cacheCard(p) {
     if (!p || !p.memberNo) return;
-    try { localStorage.setItem(LOCAL_PREFIX + normMemberNo(p.memberNo), JSON.stringify(p)); }
+    try { localStorage.setItem(LOCAL_PREFIX + "public:" + normMemberNo(p.memberNo), JSON.stringify(p)); }
     catch (_) {}
   }
 
-  function saveLocalProfile(p) {
-    if (!p || !p.memberNo) return;
+  function saveLocalProfile(p, synced = state.synced) {
+    if (!p || !normMemberNo(p.memberNo)) return false;
     try {
-      localStorage.setItem(LOCAL_PREFIX + normMemberNo(p.memberNo), JSON.stringify(p));
-      localStorage.setItem(LOCAL_OWNER_KEY, normMemberNo(p.memberNo));
-    } catch (_) {}
+      // 編號與內容在同一筆操作保存，避免配額不足只寫進一半。
+      localStorage.setItem(OWNER_RECORD, JSON.stringify({
+        card:p, synced:!!synced, linkedToLine:Boolean(state.lineUser?.userId)
+      }));
+      return true;
+    } catch (_) { return false; }
   }
 
   function buildDefaultFromRoster(no) {
     const n = normMemberNo(no);
-    const seed = LIB.seeds[n];
-    if (seed) return Object.assign({ mode: "template", bookingUrl: "", custom: { coverUrl: "", coverOverlay: false, slides: [], coffeeHeadline: "想約喝杯咖啡認識我？", coffeeNote: "" } }, seed);
     const m = findRosterMember(n);
     if (!m) return null;
     return {
@@ -736,7 +872,7 @@
       chainCode: (m.chains && m.chains[0]) || "E",
       specialty: "",
       theme: "A",
-      photo: (state.lineUser && state.lineUser.pictureUrl) || "",
+      photo: "",
       custom: { coverUrl: "", coverOverlay: false, slides: [], coffeeHeadline: "想約喝杯咖啡認識我？", coffeeNote: "" }
     };
   }
@@ -749,7 +885,7 @@
     const chain = LIB.chains[$("fChainCode").value] || LIB.chains.E;
     const res = PROMPTS.buildAll({
       memberNo: no,
-      name: (rm && rm.name) || (state.profile && state.profile.name) || "",
+      name: state.edit?.name || rm?.name || "",
       company: $("fCompany").value,
       profession: $("fProfession").value,
       slogan: $("fSlogan").value,
@@ -799,13 +935,11 @@
     const code = LIB.themes[state.draftTheme] ? state.draftTheme : "A";
     const theme = LIB.themes[code];
     const no = normMemberNo($("fMemberNo").value);
-    const rm = findRosterMember(no);
-    const sm = LIB.seeds[no];
-    const name = (rm && rm.name) || (sm && sm.name) || (state.profile && state.profile.name) || "華都更夥伴";
+    const name = state.edit?.name || findRosterMember(no)?.name || "華都更夥伴";
     const comp = $("fCompany").value.trim() || "公司名稱";
     const prof = $("fProfession").value.trim() || "專業別";
     const slogan = $("fSlogan").value.trim() || "一句話主張預覽";
-    const photo = state.draftPhoto || "";
+    const photo = isSafeImgSrc(state.draftPhoto) ? state.draftPhoto : "";
 
     box.className = "live-preview lp-" + code;
     box.replaceChildren();
@@ -828,7 +962,7 @@
     const has = Boolean(state.draftCover);
     img.hidden = !has;
     $("btnClearCover").hidden = !has;
-    if (has) img.src = state.draftCover;
+    if (isSafeImgSrc(state.draftCover)) img.src = state.draftCover;
     else img.removeAttribute("src");
   }
 
@@ -838,7 +972,7 @@
     const has = Boolean(state.draftEndCover);
     img.hidden = !has;
     $("btnClearEndCover").hidden = !has;
-    if (has) img.src = state.draftEndCover;
+    if (isSafeImgSrc(state.draftEndCover)) img.src = state.draftEndCover;
     else img.removeAttribute("src");
   }
 
@@ -852,10 +986,10 @@
     state.draftSlides.forEach((src, idx) => {
       const row = el("div", "slide-row");
       const img = el("img", "slide-mini");
-      img.src = src;
+      if (isSafeImgSrc(src)) img.src = src;
       img.alt = "第 " + (idx + 2) + " 張";
       const meta = el("div", "slide-meta", "第 " + (idx + 2) + " 張圖卡");
-      meta.append(el("small", null, src.startsWith("https://") ? "已存分會雲端" : "待儲存時上傳雲端"));
+      meta.append(el("small", null, !CFG.apiUrl ? "本機預覽" : String(src).startsWith("https://") ? "已存分會雲端" : "待儲存時上傳雲端"));
       const ops = el("div", "slide-ops");
       const up = el("button", "mini-op", "↑");
       up.type = "button";
@@ -894,6 +1028,8 @@
       const inp = $(fid);
       if (inp) inp.required = isTpl;
     });
+    $("fBookingUrl").disabled = isTpl;
+    $("fChainCode").required = isTpl;
     $("customSection").hidden = isTpl;
     $("templateSection").hidden = !isTpl;
     if (!isTpl) renderPromptsUI();
@@ -913,18 +1049,56 @@
     const has = Boolean(state.draftPhoto);
     img.hidden = !has;
     $("btnClearPhoto").hidden = !has;
-    if (has) img.src = state.draftPhoto;
+    if (isSafeImgSrc(state.draftPhoto)) img.src = state.draftPhoto;
     else img.removeAttribute("src");
     $("btnUseLinePhoto").hidden = !(state.lineUser && state.lineUser.pictureUrl);
     renderLivePreview();
   }
 
-  function openEditModal(initialProfile, lockMemberSelect, forceMode) {
-    const p = initialProfile || state.profile || buildDefaultFromRoster("007");
+  function setEditError(message) {
+    const box = $("editErr");
+    box.textContent = message;
+    box.hidden = false;
+    box.scrollIntoView?.({block:"nearest"});
+  }
+
+  function setEditBusy(edit) {
+    const busy = edit.pending || edit.saving;
+    const btn = $("btnSaveCard");
+    btn.disabled = Boolean(busy);
+    btn.textContent = edit.saving ? "儲存中…" : edit.pending ? "處理圖片中…" : "儲存名片";
+    editForm.inert = edit.saving;
+    editForm.setAttribute("aria-busy", String(Boolean(busy)));
+    editDialog.querySelectorAll("[data-close]").forEach(b => { b.disabled = edit.saving; });
+    ["btnPickPhoto","btnUseLinePhoto","btnClearPhoto","btnPickCover","btnClearCover",
+      "btnPickEndCover","btnClearEndCover","btnAddSlides"].forEach(id => { $(id).disabled = Boolean(busy); });
+    $("customSlidesList").inert = Boolean(busy);
+  }
+
+  function fillEditDraft(p, locked, mode) {
+    const no = normMemberNo(p.memberNo);
     const custom = p.custom || {};
+    state.edit = {
+      base:p, no, name:p.name || "", memberId:findRosterMember(no)?.memberId || "",
+      locked, pending:false, saving:false, uploaded:new Map()
+    };
+    state.activePromptKey = "p1";
+    state.promptSourceMode = "form";
+    state.promptStyleChoice = "auto";
+    setEditBusy(state.edit);
     $("editErr").hidden = true;
-    $("fMemberNo").value = normMemberNo(p.memberNo);
-    $("fMemberNo").disabled = Boolean(lockMemberSelect);
+    $("editErr").textContent = "";
+    const choice = $("fMemberNo");
+    if (locked && no && !findRosterMember(no)) {
+      const own = el("option", null, "NO." + no + " " + state.edit.name);
+      own.value = no;
+      own.dataset.memberName = state.edit.name;
+      choice.replaceChildren(own);
+    }
+    choice.value = no;
+    choice.disabled = locked;
+    ["coverInput","slidesInput","endCoverInput","photoInput"].forEach(id => { $(id).value = ""; });
+    editForm.querySelectorAll("details").forEach(d => { d.open = false; });
     $("fCompany").value = p.company || "";
     $("fProfession").value = p.profession || "";
     $("fSlogan").value = p.slogan || "";
@@ -945,8 +1119,30 @@
     renderCustomCoverPreview();
     renderCustomEndCoverPreview();
     renderCustomSlidesList();
-    setDraftMode(forceMode || p.mode || "template");
+    setDraftMode(mode || p.mode || "template");
+    if (state.draftMode === "template") renderPromptsUI();
+  }
+
+  function ownerIsCurrent(p) {
+    if (CFG.apiUrl && !state.rosterReady && !state.lineUser?.userId) {
+      tell("暫時無法從名冊確認編號，請稍後重新讀取。");
+      return false;
+    }
+    if (state.rosterReady && findRosterMember(p.memberNo)?.name !== p.name) {
+      tell("名冊中的姓名或編號已變更，請重新確認後再編輯。");
+      return false;
+    }
+    return true;
+  }
+
+  function openEditModal(p, locked, mode) {
+    if (!p || state.edit || editDialog.open || (locked && !ownerIsCurrent(p))) return;
+    fillEditDraft(p, locked, mode);
+    $("saveHint").textContent = CFG.apiUrl
+      ? "儲存後，名片與上傳的圖片可透過公開連結瀏覽。請確認內容適合公開。"
+      : "本機預覽只存到這台裝置，不會上傳或產生公開連結。";
     editDialog.showModal();
+    editDialog.scrollTop = 0;
   }
 
   // 事件綁定
@@ -967,17 +1163,19 @@
   });
 
   $("fMemberNo").addEventListener("change", () => {
+    const edit = state.edit;
+    if (!edit) return;
     const no = normMemberNo($("fMemberNo").value);
-    if (!no) return;
-    const existing = loadLocalProfile(no) || buildDefaultFromRoster(no);
-    if (!existing) return;
-    if (!$("fCompany").value) $("fCompany").value = existing.company || "";
-    $("fProfession").value = existing.profession || "";
-    $("fChainCode").value = existing.chainCode || "E";
-    if (!$("fSlogan").value && existing.slogan) $("fSlogan").value = existing.slogan;
-    if (!$("fSpecialty").value && existing.specialty) $("fSpecialty").value = existing.specialty;
-    renderLivePreview();
-    renderPromptsUI();
+    if (edit.locked || edit.saving || no === edit.no) {
+      $("fMemberNo").value = edit.no;
+      return;
+    }
+    fillEditDraft(buildDefaultFromRoster(no) || {}, false, state.draftMode);
+  });
+
+  $("fBookingUrl").addEventListener("invalid", () => {
+    const details = $("fBookingUrl").closest("details");
+    if (details) details.open = true;
   });
 
   ["fCompany", "fProfession", "fSlogan", "fSpecialty", "fChainCode"].forEach((fid) => {
@@ -1012,249 +1210,259 @@
     btn.addEventListener("click", () => setThemeButtons(btn.dataset.theme));
   });
 
+  const storageError = "無法儲存至本機。請檢查瀏覽器儲存權限或可用空間，再試一次。";
+  const cacheWarning = "已同步分會後台，但本機無法保存副本。請檢查瀏覽器權限或空間。";
+
   $("quickThemes").querySelectorAll(".qt-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      if (!state.profile || state.profile.mode === "custom") return;
+      if (state.themeBusy || state.edit || !state.profile || state.profile.mode === "custom") return;
       const nextTheme = btn.dataset.theme;
-      if (!LIB.themes[nextTheme] || state.profile.theme === nextTheme) return;
-      const updated = Object.assign({}, state.profile, { theme: nextTheme });
-      renderDeck(updated);
-      saveLocalProfile(updated);
-      tell("已切換為「" + LIB.themes[nextTheme].name + "」風格");
-      if (CFG.apiUrl && state.synced) {
-        try {
-          await apiPost({
-            action: "save",
-            lineUserId: (state.lineUser && state.lineUser.userId) || "",
-            lineDisplayName: (state.lineUser && state.lineUser.displayName) || "",
-            card: updated
-          });
-        } catch (_) {}
+      if (!LIB.themes[nextTheme] || (state.profile.theme || "A") === nextTheme) return;
+      const updated = {...state.profile, theme:nextTheme};
+      if (state.demo) {
+        state.previewTheme = nextTheme;
+        state.readyToShare = false;
+        renderDeck(updated);
+        return;
+      }
+      if (!state.isOwnerView) return;
+      const cloud = Boolean(CFG.apiUrl && state.synced);
+      if (!ownerIsCurrent(updated)) return;
+      state.themeBusy = true;
+      updateOwnerChrome();
+      try {
+        if (cloud) await saveToCloud(updated);
+        const cached = saveLocalProfile(updated, cloud);
+        if (!cloud && !cached) throw new Error(storageError);
+        if (cloud) cacheCard(updated);
+        state.synced = state.readyToShare = cloud;
+        renderDeck(updated);
+        tell(!cached ? cacheWarning : (cloud ? "已同步" : "已在本機套用") + "「" + LIB.themes[nextTheme].name + "」。");
+      } catch (err) {
+        // 送出前不覆蓋原版。拒絕、斷線、逾時均保留原版並讓使用者重試。
+        tell("未確認切換風格，已保留原版。" + readableFailure(err));
+      } finally {
+        state.themeBusy = false;
+        updateOwnerChrome();
       }
     });
   });
 
-  // 模板模式頭像
-  $("btnPickPhoto").onclick = () => $("photoInput").click();
-  $("photoInput").onchange = async (e) => {
-    const f = e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
-    try {
-      tell("正在處理頭像…");
-      state.draftPhoto = await compressImage(f, "avatar");
-      refreshPhotoPreview();
-      tell("頭像已就緒。");
-    } catch (err) { $("editErr").textContent = err.message; $("editErr").hidden = false; }
-  };
+  function readableFailure(err) {
+    return err instanceof Error && /[\u4e00-\u9fff]/.test(err.message) ? err.message : "請檢查網路後再試。";
+  }
+
+  // 每次開啟編輯或改選夥伴都會建立新的 edit。已取消的工作不得回填新草稿。
+  function bindImagePicker(inputId, buttonId, mode, accept) {
+    $(buttonId).onclick = () => $(inputId).click();
+    $(inputId).onchange = async e => {
+      const edit = state.edit;
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (!edit || edit.pending || edit.saving || !files.length) return;
+      const room = mode === "slide" ? 8 - state.draftSlides.length : 1;
+      if (room < 1) { setEditError("最多可加入 8 張介紹圖，請先移除不需要的圖片。"); return; }
+      edit.pending = true;
+      $("editErr").hidden = true;
+      setEditBusy(edit);
+      try {
+        for (const f of files.slice(0, room)) {
+          const src = await bounded(compressImage(f, mode), 30000, "處理圖片逾時，請改選較小的檔案。");
+          if (state.edit !== edit || !editDialog.open) return;
+          if (!isSafeImgSrc(src)) throw new Error("無法讀取圖片，請重新選取。");
+          accept(src);
+        }
+        if (files.length > room) setEditError("僅加入前 " + room + " 張，介紹圖以 8 張為限。");
+        else tell("圖片已就緒，按「儲存名片」即可保存。");
+      } catch (err) {
+        if (state.edit === edit) setEditError(readableFailure(err));
+      } finally {
+        if (state.edit === edit) {
+          edit.pending = false;
+          setEditBusy(edit);
+        }
+      }
+    };
+  }
+
+  bindImagePicker("photoInput", "btnPickPhoto", "avatar", src => {
+    state.draftPhoto = src; refreshPhotoPreview();
+  });
+  bindImagePicker("coverInput", "btnPickCover", "cover", src => {
+    state.draftCover = src; renderCustomCoverPreview();
+  });
+  bindImagePicker("endCoverInput", "btnPickEndCover", "cover", src => {
+    state.draftEndCover = src; renderCustomEndCoverPreview();
+  });
+  bindImagePicker("slidesInput", "btnAddSlides", "slide", src => {
+    state.draftSlides.push(src); renderCustomSlidesList();
+  });
   $("btnUseLinePhoto").onclick = () => {
-    if (state.lineUser && state.lineUser.pictureUrl) { state.draftPhoto = state.lineUser.pictureUrl; refreshPhotoPreview(); tell("已套用 LINE 大頭貼。"); }
+    if (isSafeImgSrc(state.lineUser?.pictureUrl)) { state.draftPhoto = state.lineUser.pictureUrl; refreshPhotoPreview(); }
   };
   $("btnClearPhoto").onclick = () => { state.draftPhoto = ""; refreshPhotoPreview(); };
-
-  // 自己設計模式：第 1 張半身照／封面
-  $("btnPickCover").onclick = () => $("coverInput").click();
-  $("coverInput").onchange = async (e) => {
-    const f = e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
-    try {
-      tell("正在調整第 1 張直式封面…");
-      state.draftCover = await compressImage(f, "cover");
-      renderCustomCoverPreview();
-      tell("第 1 張封面已就緒。");
-    } catch (err) { $("editErr").textContent = err.message; $("editErr").hidden = false; }
-  };
   $("btnClearCover").onclick = () => { state.draftCover = ""; renderCustomCoverPreview(); };
-
-  // 自己設計模式：選填自訂末頁圖卡
-  $("btnPickEndCover").onclick = () => $("endCoverInput").click();
-  $("endCoverInput").onchange = async (e) => {
-    const f = e.target.files[0];
-    e.target.value = "";
-    if (!f) return;
-    try {
-      tell("正在調整末頁圖卡…");
-      state.draftEndCover = await compressImage(f, "cover");
-      renderCustomEndCoverPreview();
-      tell("末頁圖卡已就緒。");
-    } catch (err) { $("editErr").textContent = err.message; $("editErr").hidden = false; }
-  };
   $("btnClearEndCover").onclick = () => { state.draftEndCover = ""; renderCustomEndCoverPreview(); };
 
-  // 自己設計模式：第 2～N 張自由加張
-  $("btnAddSlides").onclick = () => $("slidesInput").click();
-  $("slidesInput").onchange = async (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = "";
-    if (!files.length) return;
-    const room = 8 - state.draftSlides.length;
-    if (room <= 0) { tell("第 2 張以後最多上傳 8 張。"); return; }
-    tell("正在壓縮 " + Math.min(files.length, room) + " 張圖片…");
-    for (const f of files.slice(0, room)) {
-      try {
-        const dataUrl = await compressImage(f, "slide");
-        state.draftSlides.push(dataUrl);
-      } catch (err) {
-        $("editErr").textContent = err.message;
-        $("editErr").hidden = false;
-      }
-    }
-    renderCustomSlidesList();
-    tell("圖片已加入，按儲存即上傳雲端。");
-  };
+  async function prepareImage(edit, slot, src, label) {
+    if (!src) return "";
+    if (!isSafeImgSrc(src)) throw new Error(label + "的圖片格式無效，請重新選取。");
+    if (!CFG.apiUrl || !src.startsWith("data:")) return src;
+    const earlier = edit.uploaded.get(slot);
+    if (earlier?.src === src) return earlier.url;
+    $("btnSaveCard").textContent = "上傳" + label + "…";
+    const url = await uploadImageToCloud(edit.no, slot, src);
+    edit.uploaded.set(slot, {src, url});
+    return url;
+  }
 
-  // 送出儲存（自己設計模式自動把待上傳圖傳上分會公開圖庫拿 https://lh3... 網址！）
+  // 已存的另一種模式整組保留，不把隱藏欄位的無效內容或尚未確認的圖片一起送出。
+  function readDraft(edit) {
+    const no = normMemberNo($("fMemberNo").value);
+    const member = findRosterMember(no);
+    if (!no || no !== edit.no || !edit.name) throw new Error("請先選擇你的分會編號與姓名。");
+    if ((!member && (!edit.locked || state.rosterReady)) || (member && member.name !== edit.name) ||
+        (edit.memberId && edit.memberId !== member?.memberId)) {
+      throw new Error("名冊已更新，請重新確認分會編號與姓名。");
+    }
+    const custom = state.draftMode === "custom";
+    if (custom && !state.draftCover) throw new Error("請先選取第 1 張封面。");
+    if (custom && state.draftSlides.length > 8) throw new Error("介紹圖以 8 張為限，請移除多餘的圖片。");
+    const lineUrl = $("fLineUrl").value.trim();
+    if (lineUrl && !FLEX.normalizeLineUrl(lineUrl)) throw new Error("請填寫有效的 LINE 加好友連結或 LINE ID。");
+    const bookingUrl = custom ? $("fBookingUrl").value.trim() : FLEX.safeHttpsUrl(edit.base.bookingUrl, "");
+    if (custom && bookingUrl && !FLEX.safeHttpsUrl(bookingUrl, "")) {
+      const details = $("fBookingUrl").closest("details");
+      if (details) details.open = true;
+      throw new Error("預約連結請填入完整的 https:// 網址。");
+    }
+    const base = edit.base.custom || {};
+    return {
+      mode:state.draftMode, memberNo:no, name:edit.name,
+      company:$("fCompany").value.trim(), profession:$("fProfession").value.trim(),
+      slogan:$("fSlogan").value.trim(), chainCode:$("fChainCode").value,
+      specialty:$("fSpecialty").value.trim(), phone:$("fPhone").value.trim(),
+      email:$("fEmail").value.trim(), lineUrl, bookingUrl, theme:state.draftTheme,
+      photo:custom ? edit.base.photo || "" : state.draftPhoto,
+      custom:custom ? {
+        coverUrl:state.draftCover, coverOverlay:false, slides:state.draftSlides.slice(),
+        endCoverUrl:state.draftEndCover, coffeeHeadline:base.coffeeHeadline || "想約喝杯咖啡認識我？",
+        coffeeNote:$("fCoffeeNote").value.trim()
+      } : {
+        coverUrl:base.coverUrl || "", coverOverlay:Boolean(base.coverOverlay),
+        slides:Array.isArray(base.slides) ? base.slides.slice() : [],
+        endCoverUrl:base.endCoverUrl || "", coffeeHeadline:base.coffeeHeadline || "想約喝杯咖啡認識我？",
+        coffeeNote:base.coffeeNote || ""
+      }
+    };
+  }
+
   editForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errBox = $("editErr");
-    errBox.hidden = true;
-
-    const no = normMemberNo($("fMemberNo").value);
-    if (!no) { errBox.textContent = "請先選擇你的分會編號與姓名。"; errBox.hidden = false; return; }
-    if (state.draftMode === "custom" && !state.draftCover) {
-      errBox.textContent = "自己設計模式請先上傳「第 1 張：半身照／自製封面」。";
-      errBox.hidden = false;
-      return;
-    }
-
-    const lineRaw = $("fLineUrl").value.trim();
-    if (lineRaw && !FLEX.normalizeLineUrl(lineRaw)) {
-      errBox.textContent = "加 LINE 欄位請貼完整 https://line.me/... 連結，或填入你的 LINE ID。";
-      errBox.hidden = false;
-      return;
-    }
-    const bookRaw = $("fBookingUrl").value.trim();
-    if (bookRaw && !FLEX.safeHttpsUrl(bookRaw, "")) {
-      errBox.textContent = "預約連結請填入完整的 https:// 網址。";
-      errBox.hidden = false;
-      return;
-    }
-
-    const rm = findRosterMember(no);
-    const sm = LIB.seeds[no];
-    const displayName = (rm && rm.name) || (sm && sm.name) || ("夥伴 " + no);
-
-    const btnSave = $("btnSaveCard");
-    btnSave.disabled = true;
-    btnSave.textContent = "上傳圖片與儲存中…";
-
+    const edit = state.edit;
+    if (!edit || !editDialog.open || edit.saving || edit.pending) return;
+    $("editErr").hidden = true;
     try {
-      let finalCover = state.draftCover;
-      let finalEndCover = state.draftEndCover;
-      const finalSlides = [];
-
-      if (state.draftMode === "custom") {
-        if (finalCover && finalCover.startsWith("data:image/")) {
-          btnSave.textContent = "上傳第 1 張封面…";
-          finalCover = await uploadImageToCloud(no, "cover", finalCover);
+      const next = readDraft(edit);
+      edit.saving = true;
+      setEditBusy(edit);
+      const cloud = Boolean(CFG.apiUrl);
+      if (next.mode === "custom") {
+        const c = next.custom;
+        c.coverUrl = await prepareImage(edit, "cover", c.coverUrl, "第 1 張封面");
+        for (let i = 0; i < c.slides.length; i++) {
+          if (!c.slides[i]) throw new Error("第 " + (i + 2) + " 張圖片遺失，請重新選取。");
+          c.slides[i] = await prepareImage(edit, "slide-" + (i + 2), c.slides[i], "第 " + (i + 2) + " 張圖片");
         }
-        for (let i = 0; i < state.draftSlides.length; i += 1) {
-          let s = state.draftSlides[i];
-          if (s.startsWith("data:image/")) {
-            btnSave.textContent = "上傳第 " + (i + 2) + " 張圖片…";
-            s = await uploadImageToCloud(no, "slide-" + (i + 2), s);
-          }
-          finalSlides.push(s);
-        }
-        if (finalEndCover && finalEndCover.startsWith("data:image/")) {
-          btnSave.textContent = "上傳末頁圖卡…";
-          finalEndCover = await uploadImageToCloud(no, "end", finalEndCover);
-        }
+        c.endCoverUrl = await prepareImage(edit, "end", c.endCoverUrl, "末頁圖卡");
+      } else {
+        next.photo = await prepareImage(edit, "avatar", next.photo, "個人照");
       }
-
-      const nextProfile = {
-        mode: state.draftMode,
-        memberNo: no,
-        name: displayName,
-        company: $("fCompany").value.trim(),
-        profession: $("fProfession").value.trim(),
-        slogan: $("fSlogan").value.trim(),
-        chainCode: $("fChainCode").value,
-        specialty: $("fSpecialty").value.trim(),
-        phone: $("fPhone").value.trim(),
-        email: $("fEmail").value.trim(),
-        lineUrl: lineRaw,
-        bookingUrl: bookRaw,
-        theme: state.draftTheme,
-        photo: state.draftPhoto,
-        custom: {
-          coverUrl: finalCover || "",
-          coverOverlay: false,
-          slides: finalSlides,
-          endCoverUrl: finalEndCover || "",
-          coffeeHeadline: "想約喝杯咖啡認識我？",
-          coffeeNote: $("fCoffeeNote").value.trim()
-        }
-      };
-
-      btnSave.textContent = "寫入分會名片總表…";
-      if (CFG.apiUrl) {
-        const res = await apiPost({
-          action: "save",
-          lineUserId: (state.lineUser && state.lineUser.userId) || "",
-          lineDisplayName: (state.lineUser && state.lineUser.displayName) || "",
-          card: nextProfile
-        });
-        if (!res || !res.ok) throw new Error((res && res.error) || "雲端儲存失敗，請稍後再試。");
-        state.synced = true;
+      if (state.edit !== edit || !editDialog.open) return;
+      const current = findRosterMember(edit.no);
+      if (state.rosterReady && (current?.name !== edit.name || (edit.memberId && current?.memberId !== edit.memberId))) {
+        throw new Error("名冊已更新，請重新確認分會編號與姓名。");
       }
-
-      state.draftCover = finalCover;
-      state.draftEndCover = finalEndCover;
-      state.draftSlides = finalSlides;
-      saveLocalProfile(nextProfile);
-      state.isOwnerView = true;
-      onboarding.hidden = true;
-      $("deck").hidden = false;
-      renderDeck(nextProfile);
-      editDialog.close();
-      tell(state.synced ? "已儲存並同步到分會電子名片後台！" : "已儲存至本機預覽。");
+      if (cloud) {
+        $("btnSaveCard").textContent = "寫入分會名片總表…";
+        await saveToCloud(next);
+      }
+      if (state.edit !== edit || !editDialog.open) return;
+      const cached = saveLocalProfile(next, cloud);
+      if (!cached && !cloud) throw new Error(storageError);
+      if (cloud) cacheCard(next);
+      if (next.mode !== state.profile?.mode) state.currentCard = 0;
+      showCard(next, {owner:true, synced:cloud, share:cloud});
+      edit.saving = false;
+      setEditBusy(edit);
+      closeEditor();
+      tell(!cached ? cacheWarning : cloud ? "已儲存並同步到分會名片後台。" : "已儲存至本機，尚未公開。");
     } catch (err) {
-      errBox.textContent = err.message || "儲存失敗";
-      errBox.hidden = false;
+      if (state.edit === edit) setEditError(readableFailure(err));
     } finally {
-      btnSave.disabled = false;
-      btnSave.textContent = "儲存名片";
+      if (state.edit === edit) {
+        edit.saving = false;
+        setEditBusy(edit);
+      }
     }
   });
 
   // ── 分享名片（支援雙模式 Flex Carousel） ──
   function getShareUrl() {
-    if (!state.profile || !state.profile.memberNo) return CFG.publicUrl;
-    return CFG.publicUrl + "?id=" + encodeURIComponent(state.profile.memberNo);
+    const no = normMemberNo(state.profile?.memberNo);
+    if (!no || no !== state.viewId || !state.readyToShare || state.themeBusy) return "";
+    return CFG.publicUrl + "?id=" + encodeURIComponent(no);
+  }
+
+  function shareHint() {
+    if (state.themeBusy) return "風格儲存中，完成後再分享。";
+    if (state.demo) return "目前是範例預覽，換色只供試看，沒有發佈這個版本。";
+    if (!CFG.apiUrl) return "本機預覽尚未公開。這台裝置的修改不會出現在官網，無法分享網址。";
+    return "尚未確認這張名片的公開版本，請先完成同步或重新讀取。";
   }
 
   async function copyShareUrl() {
     const url = getShareUrl();
+    if (!url) { tell(shareHint()); return; }
     const ok = await copyTextReliable(url, null);
-    if (ok) tell("✓ 已複製專屬名片網址！");
+    if (shareDialog.open) shareDialog.close();
+    if (ok) tell("已複製專屬名片網址。");
     else window.prompt("請手動複製你的專屬名片網址：", url);
   }
 
+  function canPick() {
+    try { return state.liffApi?.isLoggedIn() && state.liffApi.isApiAvailable("shareTargetPicker"); }
+    catch (_) { return false; }
+  }
+
+  let sharing = false;
   async function shareViaLine() {
-    if (!state.liffApi || !state.profile) return false;
-    if (!state.liffApi.isLoggedIn()) { state.liffApi.login({ redirectUri: window.location.href }); return true; }
-    if (!state.liffApi.isApiAvailable("shareTargetPicker")) return false;
-    const flexMsg = FLEX.build(state.profile, CFG, LIB);
-    const result = await state.liffApi.shareTargetPicker([flexMsg]);
-    tell(result && result.status === "success" ? "已送出滑動電子名片給 LINE 好友！" : "已取消分享。");
-    return true;
+    if (sharing || !getShareUrl()) return;
+    if (!canPick()) throw new Error("目前無法開啟 LINE 好友選單。");
+    sharing = true;
+    try {
+      const flexMsg = FLEX.build(state.profile, CFG, LIB);
+      const result = await state.liffApi.shareTargetPicker([flexMsg]);
+      if (shareDialog.open) shareDialog.close();
+      tell(result?.status === "success" ? "已送出滑動電子名片。" : "已取消或未確認送出。");
+    } finally { sharing = false; }
   }
 
   async function openShareFlow() {
-    if (!state.profile) return;
-    if (state.inClient && state.liffApi && state.liffApi.isLoggedIn() && state.liffApi.isApiAvailable("shareTargetPicker")) {
-      try { await shareViaLine(); return; } catch (_) {}
+    if (sharing || shareDialog.open || !state.profile) return;
+    const url = getShareUrl();
+    if (!url) { tell(shareHint()); return; }
+    let error = "";
+    if (state.inClient && canPick()) {
+      try { await shareViaLine(); return; }
+      catch (err) { error = "未能傳送滑動名片。" + readableFailure(err) + "也可以改用網址分享。"; }
     }
+    if (url !== getShareUrl()) return;
     const body = $("shareBody");
     body.replaceChildren();
-    const shareUrl = getShareUrl();
-    body.append(el("div", "info-box",
-      state.liffApi
-        ? (state.inClient ? "可直接選 LINE 好友送出滑動名片。" : "可登入 LINE 傳送卡片，或直接複製網址。")
-        : "複製網址貼給好友，或在 LINE 資訊組小幫手開啟分享。"
-    ));
+    body.append(el("div", "info-box", error || (canPick()
+      ? "可選擇 LINE 好友傳送整組名片，或直接複製網址。"
+      : "複製網址貼給好友，即可開啟這組名片。")));
 
     const addOption = (title, sub, onClick) => {
       const btn = el("button", "share-item");
@@ -1263,25 +1471,23 @@
       wrap.append(el("small", null, sub));
       btn.append(wrap);
       btn.onclick = async () => {
+        if (url !== getShareUrl()) { shareDialog.close(); tell(shareHint()); return; }
         btn.disabled = true;
         try { await onClick(); }
-        catch (err) { tell(err.message || "分享失敗，請再試一次。"); }
+        catch (err) { tell(err?.name === "AbortError" ? "已取消分享。" : readableFailure(err)); }
         finally { btn.disabled = false; }
       };
       body.append(btn);
     };
-
-    if (state.liffApi) {
-      if (!state.liffApi.isLoggedIn()) {
-        addOption("登入 LINE 並分享滑動名片", "登入後可挑選好友或群組直接送出整組卡片。", () => state.liffApi.login({ redirectUri: window.location.href }));
-      } else if (state.liffApi.isApiAvailable("shareTargetPicker")) {
-        addOption("用 LINE 傳送滑動名片", "挑選 LINE 好友或群組直接送出。", async () => { shareDialog.close(); await shareViaLine(); });
-      }
+    if (state.liffApi && !state.liffApi.isLoggedIn()) {
+      addOption("登入 LINE", "登入後，在這張名片按「分享名片」即可挑選好友。", () => state.liffApi.login({redirectUri:url}));
+    } else if (canPick()) {
+      addOption("用 LINE 傳送滑動名片", "挑選 LINE 好友或群組直接送出。", shareViaLine);
     }
-    addOption("複製專屬名片網址", shareUrl, async () => { await copyShareUrl(); shareDialog.close(); });
+    addOption("複製專屬名片網址", url, copyShareUrl);
     if (navigator.share) {
-      addOption("用手機系統分享", "交給手機內建分享選單傳到其他 App。", async () => {
-        await navigator.share({ title: state.profile.name + "｜BNI 華都更電子名片", url: shareUrl });
+      addOption("用手機系統分享", "選擇手機上的其他應用程式。", async () => {
+        await navigator.share({title:state.profile.name + "｜BNI 華都更電子名片", url});
         shareDialog.close();
       });
     }
@@ -1301,12 +1507,12 @@
           document.head.append(s);
         });
       }
-      await window.liff.init({ liffId: CFG.liffId });
+      await bounded(window.liff.init({liffId:CFG.liffId}), 9000, "LINE 初始化逾時。");
       state.liffApi = window.liff;
       state.inClient = window.liff.isInClient();
       if (window.liff.isLoggedIn()) {
         try {
-          const p = await window.liff.getProfile();
+          const p = await bounded(window.liff.getProfile(), 6000, "LINE 身分確認逾時。");
           state.lineUser = { userId: p.userId || "", displayName: p.displayName || "", pictureUrl: p.pictureUrl || "" };
         } catch (_) {}
       }
@@ -1318,145 +1524,165 @@
     if (loader) loader.hidden = true;
   }
 
-  function profileFingerprint(p) {
-    try { return JSON.stringify(p || null); } catch (_) { return ""; }
+  function closeEditor() {
+    if (state.edit?.saving) return;
+    state.edit = null;
+    editDialog.close();
   }
 
-  document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => btn.closest("dialog").close()));
+  document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => {
+    const dialog = btn.closest("dialog");
+    if (dialog === editDialog) closeEditor();
+    else dialog.close();
+  }));
+  editDialog.addEventListener("cancel", (e) => {
+    if (state.edit?.saving) e.preventDefault();
+    else state.edit = null;
+  });
+  editDialog.addEventListener("close", () => {
+    if (!editDialog.open) state.edit = null;
+  });
   $("btnCopyLink").onclick = copyShareUrl;
-  $("btnEditCard").onclick = () => openEditModal(state.profile, Boolean(state.synced && state.lineUser));
-  $("btnOwnerEditBottom").onclick = () => openEditModal(state.profile, Boolean(state.synced && state.lineUser));
+  $("btnEditCard").onclick = $("btnOwnerEditBottom").onclick = async () => {
+    if (!state.isOwnerView || !state.profile || state.themeBusy) return;
+    if (CFG.apiUrl && !state.rosterReady && !state.lineUser?.userId) await state.rosterTask;
+    if (state.isOwnerView && state.profile && !state.themeBusy) openEditModal(state.profile, true);
+  };
 
   function startClaim(mode) {
-    const no = normMemberNo($("onbMemberSelect").value);
-    if (!no) { tell("請先在上方選擇你的分會編號與姓名。"); return; }
-    const draft = loadLocalProfile(no) || buildDefaultFromRoster(no);
+    if (onboarding.hidden || state.edit) return;
+    const draft = buildDefaultFromRoster($("onbMemberSelect").value);
+    if (!draft) { tell("請先在上方選擇你的分會編號與姓名。"); return; }
+    // 新建只讀名冊公開欄位，不能取用曾經看過的名片或其他帳號的草稿。
     openEditModal(draft, false, mode);
   }
   $("btnClaimCustom").onclick = () => startClaim("custom");
   $("btnClaimTemplate").onclick = () => startClaim("template");
 
-  async function previewDemoCard(no, labelText) {
+  function showStart() {
+    state.viewRevision++;
+    state.profile = null;
+    state.viewId = "";
+    state.currentCard = 0;
+    state.demo = state.synced = state.isOwnerView = state.readyToShare = false;
+    state.previewTheme = "";
+    document.title = "BNI 華都更分會電子名片";
     hideBootLoader();
-    onboarding.hidden = true;
-    $("deck").hidden = false;
-    state.isOwnerView = true;
-    const localOrSeed = loadLocalProfile(no) || (LIB.seeds[no] ? Object.assign({ mode: "template" }, LIB.seeds[no]) : null);
-    if (localOrSeed) renderDeck(localOrSeed);
-    tell("目前顯示 " + labelText + "，點右上角「編輯名片」可建立自己的。");
-    if (CFG.apiUrl) {
-      try {
-        const res = await apiGet({ id: no });
-        if (res && res.ok && res.card && profileFingerprint(res.card) !== profileFingerprint(state.profile)) {
-          cacheCard(res.card);
-          renderDeck(res.card);
-        }
-      } catch (_) {}
-    }
+    $("unavailable").hidden = $("deck").hidden = true;
+    onboarding.hidden = false;
+    rail.replaceChildren();
+    dots.replaceChildren();
+    updateOwnerChrome();
   }
 
-  $("btnPreviewDemo003").onclick = () => previewDemoCard("003", "003 劉羿岑（預設模板示範）");
-  $("btnPreviewDemo007").onclick = () => previewDemoCard("007", "007 張瓊安（自己設計示範）");
+  function unavailable(no, reason) {
+    showStart();
+    onboarding.hidden = true;
+    $("unavailable").hidden = false;
+    $("unavailableReason").textContent = reason ||
+      (no ? "目前找不到編號 " + no + " 的名片，請向分享者確認連結，或稍後再試。" : "名片連結的編號格式有誤，請向分享者索取完整連結。");
+  }
 
-  async function boot() {
+  function showCard(card, {owner = false, demo = false, synced = false, share = false} = {}) {
+    state.viewId = normMemberNo(card.memberNo);
+    state.isOwnerView = owner;
+    state.demo = demo;
+    state.synced = synced;
+    state.readyToShare = share;
+    state.previewTheme = "";
+    hideBootLoader();
+    $("unavailable").hidden = onboarding.hidden = true;
+    $("deck").hidden = false;
+    renderDeck(card);
+  }
+
+  async function previewDemoCard(no) {
+    if (onboarding.hidden || !LIB.seeds[no]) return;
+    const revision = ++state.viewRevision;
+    state.currentCard = 0;
+    showCard({mode:"template", ...LIB.seeds[no]}, {demo:true});
+    if (!CFG.apiUrl) return;
+    try {
+      const res = await apiGet({id:no});
+      if (revision !== state.viewRevision || !state.demo || state.previewTheme) return;
+      if (res?.ok && matchesMember(res.card, no)) showCard(res.card, {demo:true, share:true});
+    } catch (_) { /* 範例仍可瀏覽，不將預覽存入本人名片。 */ }
+  }
+
+  $("btnPreviewDemo003").onclick = () => previewDemoCard("003");
+  $("btnPreviewDemo007").onclick = () => previewDemoCard("007");
+  $("btnExitDemo").onclick = () => { if (state.demo || (offline && state.isOwnerView && !state.themeBusy)) showStart(); };
+  $("btnRetry").onclick = () => window.location.reload();
+
+  async function loadView() {
     const qs = new URLSearchParams(window.location.search);
-    const idParam = normMemberNo(qs.get("id"));
-    state.viewId = idParam;
-
-    // 中央名冊完全背景載入，不擋首屏
-    loadRoster();
-    const liffPromise = initLiff();
-
-    if (idParam) {
-      // 1) 有本機快取或內建種子 → 0ms 秒開顯示
-      const instantCard = loadLocalProfile(idParam) || (LIB.seeds[idParam] ? Object.assign({ mode: "template" }, LIB.seeds[idParam]) : null);
-      if (instantCard) {
-        if (localStorage.getItem(LOCAL_OWNER_KEY) === idParam) state.isOwnerView = true;
-        hideBootLoader();
-        onboarding.hidden = true;
-        $("deck").hidden = false;
-        renderDeck(instantCard);
+    const no = normMemberNo(qs.get("id"));
+    if (qs.has("id") && (!no || qs.getAll("id").length !== 1)) {
+      unavailable("");
+      return;
+    }
+    const login = initLiff();
+    if (no) {
+      // 有指定編號，只能顯示確實相符的公開資料，不從名冊或草稿拼湊。
+      const instant = cachedPublicCard(no) || (LIB.seeds[no] ? {mode:"template", ...LIB.seeds[no]} : null);
+      if (instant) showCard(instant);
+      const res = CFG.apiUrl ? await apiGet({id:no}).catch(() => null) : null;
+      if (!res?.ok || !matchesMember(res.card, no)) {
+        if (!res && instant) {
+          if (CFG.apiUrl) tell("目前無法連線，顯示上次的預覽，暫停分享。");
+          return;
+        }
+        unavailable(no, !res && CFG.apiUrl ? "目前無法讀取編號 " + no + " 的名片，請檢查網路後再試。" : "");
+        return;
       }
-
-      // 2) 立刻發起雲端查詢（不等 LIFF 初始化）
-      const cloudPromise = CFG.apiUrl ? apiGet({ id: idParam }).catch(() => null) : Promise.resolve(null);
-      const [cloudRes] = await Promise.all([cloudPromise, liffPromise]);
-
-      let finalCard = null;
-      if (cloudRes && cloudRes.ok && cloudRes.card) {
-        finalCard = cloudRes.card;
-        state.synced = true;
-        cacheCard(finalCard);
-      }
-      if (!finalCard && !instantCard) {
-        finalCard = buildDefaultFromRoster(idParam);
-      }
-      if (!finalCard && !instantCard) {
-        finalCard = Object.assign({ mode: "template" }, LIB.seeds["003"]);
-        tell("找不到編號 " + idParam + " 的名片，先顯示示範版。");
-      }
-
-      // 若在 LINE 內且已登入，背景確認本人權限
-      if (CFG.apiUrl && state.lineUser && state.lineUser.userId && finalCard) {
-        apiGet({ id: idParam, viewerUid: state.lineUser.userId }).then((r) => {
-          if (r && r.ok && r.ownerMatch) {
-            state.isOwnerView = true;
-            saveLocalProfile(finalCard);
-            updateOwnerChrome();
-          }
-        }).catch(() => {});
-      }
-
-      hideBootLoader();
-      onboarding.hidden = true;
-      $("deck").hidden = false;
-      if (finalCard && (!instantCard || profileFingerprint(finalCard) !== profileFingerprint(state.profile))) {
-        if (!state.isOwnerView && localStorage.getItem(LOCAL_OWNER_KEY) === idParam) state.isOwnerView = true;
-        renderDeck(finalCard);
-      } else {
-        updateOwnerChrome();
+      cacheCard(res.card);
+      showCard(res.card, {synced:true, share:true});
+      await login;
+      const uid = state.lineUser?.userId;
+      if (!uid) return;
+      const verified = await apiGet({id:no, viewerUid:uid}).catch(() => null);
+      if (verified?.ok && verified.ownerMatch === true && matchesMember(verified.card, no)) {
+        saveLocalProfile(verified.card, true);
+        showCard(verified.card, {owner:true, synced:true, share:true});
       }
       return;
     }
 
-    // 無 ?id（從圖文選單或直接開 /card/）：先檢查本機快取，有就秒出名片！
-    const savedOwner = normMemberNo(localStorage.getItem(LOCAL_OWNER_KEY));
-    const localCard = savedOwner ? loadLocalProfile(savedOwner) : null;
-    if (localCard) {
-      state.isOwnerView = true;
-      hideBootLoader();
-      onboarding.hidden = true;
-      $("deck").hidden = false;
-      renderDeck(localCard);
+    await login;
+    if (CFG.apiUrl && state.lineUser?.userId) {
+      const res = await apiGet({lineUserId:state.lineUser.userId}).catch(() => null);
+      if (res?.ok && normMemberNo(res.card?.memberNo) && res.ownerMatch !== false) {
+        saveLocalProfile(res.card, true);
+        showCard(res.card, {owner:true, synced:true, share:true});
+        return;
+      }
+      if (!res) {
+        unavailable("", "目前無法確認您的名片，請檢查網路後重試。");
+        return;
+      }
+    } else if (!state.liffApi?.isLoggedIn()) {
+      const saved = savedOwner();
+      if (saved?.linkedToLine) {
+        $("welcomeText").textContent = "若已透過 LINE 建立名片，請回到原本的 LINE 帳號開啟。";
+      } else if (saved) {
+        const confirmed = Boolean(CFG.apiUrl && saved.synced === true);
+        showCard(saved.card, {owner:true, synced:confirmed, share:confirmed});
+        return;
+      }
+    } else {
+      unavailable("", "暫時無法確認 LINE 身分，請重新讀取。");
+      return;
     }
+    showStart();
+  }
 
-    // 背景同步 LIFF 與分會雲端資料
-    await liffPromise;
-    if (CFG.apiUrl && state.lineUser && state.lineUser.userId) {
-      try {
-        const res = await apiGet({ lineUserId: state.lineUser.userId });
-        if (res && res.ok && res.card) {
-          state.synced = true;
-          state.isOwnerView = true;
-          saveLocalProfile(res.card);
-          hideBootLoader();
-          onboarding.hidden = true;
-          $("deck").hidden = false;
-          if (!localCard || profileFingerprint(res.card) !== profileFingerprint(state.profile)) {
-            renderDeck(res.card);
-          } else {
-            updateOwnerChrome();
-          }
-          return;
-        }
-      } catch (_) {}
-    }
-
-    if (localCard) return;
-
-    hideBootLoader();
-    $("deck").hidden = true;
-    onboarding.hidden = false;
+  async function boot() {
+    state.rosterTask = loadRoster().catch(() => {
+      $("rosterHint").textContent = "暫時讀不到名冊，請稍後重新整理。";
+      $("rosterHint").hidden = false;
+    });
+    try { await loadView(); }
+    catch (_) { unavailable("", "暫時無法開啟名片，請重新讀取。"); }
   }
 
   boot();
