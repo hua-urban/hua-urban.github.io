@@ -1,5 +1,5 @@
 // 可公開的設定。不要填入密碼、Channel secret 或 token。
-const CONFIG = Object.freeze({ liffId: "", publicUrl: "https://hua-urban.com/card/" });
+const CONFIG = Object.freeze({ liffId: "2013492941-B0bE57VH", publicUrl: "https://hua-urban.com/card/" });
 const EXAMPLE = {
   version: 1,
   cards: [
