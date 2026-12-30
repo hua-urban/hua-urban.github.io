@@ -8,7 +8,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="BNI 華都更分會夥伴專屬電子名片：支援自己設計上傳圖卡或三款預設風格直接套用，一鍵分享到 LINE。">
 <title>BNI 華都更分會｜電子名片</title>
+<link rel="preconnect" href="https://static.line-scdn.net" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="stylesheet" href="styles.css">
+<script defer src="https://static.line-scdn.net/liff/edge/versions/2.32.1/sdk.js"></script>
 <script defer src="../assets/member-registry.js"></script>
 <script defer src="config.js"></script>
 <script defer src="chains.js"></script>
@@ -17,6 +22,10 @@
 <script defer src="app.js"></script>
 </head>
 <body>
+<div id="bootLoader" class="boot-loader" aria-live="polite">
+  <div class="boot-spinner" aria-hidden="true"></div>
+  <span>載入電子名片中…</span>
+</div>
 <div id="ownerBar" class="owner-bar" hidden>
   <div class="owner-top">
     <div class="owner-id">
@@ -202,17 +211,17 @@
         <label>選擇風格</label>
         <div class="theme-picker" id="themePicker">
           <button type="button" class="theme-opt" data-theme="A" aria-pressed="true">
-            <img class="theme-thumb" src="assets/flex-a.jpg" alt="街角日光風格示意">
+            <img class="theme-thumb" src="assets/flex-a.jpg" loading="lazy" alt="街角日光風格示意">
             <span class="theme-name">街角日光</span>
             <span class="theme-sub">暖白綠</span>
           </button>
           <button type="button" class="theme-opt" data-theme="B" aria-pressed="false">
-            <img class="theme-thumb" src="assets/flex-b.jpg" alt="建築之間風格示意">
+            <img class="theme-thumb" src="assets/flex-b.jpg" loading="lazy" alt="建築之間風格示意">
             <span class="theme-name">建築之間</span>
             <span class="theme-sub">藍白線</span>
           </button>
           <button type="button" class="theme-opt" data-theme="C" aria-pressed="false">
-            <img class="theme-thumb" src="assets/flex-c.jpg" alt="紅色街廓風格示意">
+            <img class="theme-thumb" src="assets/flex-c.jpg" loading="lazy" alt="紅色街廓風格示意">
             <span class="theme-name">紅色街廓</span>
             <span class="theme-sub">紅底白字</span>
           </button>

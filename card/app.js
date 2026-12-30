@@ -129,8 +129,8 @@
     cardMain.className = theme.code;
   }
 
-  // ── 共用卡片頁尾（動態支援總頁數 N） ──
-  function buildFooter(pageIdx, total, profile, isLast) {
+  // ── 共用卡片頁尾（動態支援總頁數 N；可選 extraNodes 放在頁碼正下方、聯絡按鈕上方） ──
+  function buildFooter(pageIdx, total, profile, isLast, extraNodes) {
     const footer = el("footer");
     const pageRow = el("div", "page");
     const track = el("div", "track");
@@ -142,6 +142,12 @@
     }
     pageRow.append(track, document.createTextNode((pageIdx + 1) + "／" + total));
     footer.append(pageRow);
+
+    if (Array.isArray(extraNodes) && extraNodes.length) {
+      const extraWrap = el("div", "footer-extra");
+      extraNodes.forEach((n) => extraWrap.append(n));
+      footer.append(extraWrap);
+    }
 
     const lineUrl = FLEX.normalizeLineUrl(profile.lineUrl);
     const telUrl = FLEX.safeTelUrl(profile.phone);
@@ -196,6 +202,8 @@
     const coverSrc = isSafeImgSrc(custom.coverUrl) ? custom.coverUrl : (isSafeImgSrc(profile.photo) ? profile.photo : "assets/flex-a.jpg");
     const img1 = el("img", "custom-media-img");
     img1.src = coverSrc;
+    img1.fetchPriority = "high";
+    img1.decoding = "async";
     img1.alt = (profile.name || "夥伴") + "封面照";
     media1.append(img1);
     coverCard.append(media1, buildFooter(0, total, profile, false));
@@ -208,13 +216,14 @@
       const media = el("div", "custom-media-wrap");
       const img = el("img", "custom-media-img");
       img.src = src;
+      img.decoding = "async";
       img.alt = (profile.name || "夥伴") + "介紹圖 " + (i + 2);
       media.append(img);
       card.append(media, buildFooter(i + 1, total, profile, false));
       nodes.push(card);
     });
 
-    // 最後一張：若有上傳自己的末頁圖卡，直接滿版顯示該圖卡並於下方接上按鈕；未上傳則顯示系統預設喝咖啡卡
+    // 最後一張：若有上傳自己的末頁圖卡，直接滿版顯示該圖卡並於頁碼下方接上按鈕；未上傳則顯示系統預設喝咖啡卡
     const endCard = el("article", "card");
     endCard.setAttribute("aria-label", "預約與聯絡");
     const endCoverSrc = isSafeImgSrc(custom.endCoverUrl) ? custom.endCoverUrl : "";
@@ -226,23 +235,24 @@
       const mediaEnd = el("div", "custom-media-wrap");
       const imgEnd = el("img", "custom-media-img");
       imgEnd.src = endCoverSrc;
+      imgEnd.decoding = "async";
       imgEnd.alt = (profile.name || "夥伴") + "末頁邀請卡";
       mediaEnd.append(imgEnd);
 
-      const endActions = el("div", "end-img-actions");
+      const extraBtns = [];
       const aGuest = el("a", "action reserve", "預約華都更線上例會");
       aGuest.href = CFG.guestUrl;
       aGuest.target = "_blank";
       aGuest.rel = "noopener noreferrer";
-      endActions.append(aGuest);
+      extraBtns.push(aGuest);
       if (bookingHref) {
         const aBook = el("a", "action site", "線上挑時間約喝咖啡");
         aBook.href = bookingHref;
         aBook.target = "_blank";
         aBook.rel = "noopener noreferrer";
-        endActions.append(aBook);
+        extraBtns.push(aBook);
       }
-      endCard.append(mediaEnd, endActions, buildFooter(total - 1, total, profile, true));
+      endCard.append(mediaEnd, buildFooter(total - 1, total, profile, true, extraBtns));
     } else {
       const top = el("div", "coffee-card-top");
       top.append(
@@ -620,22 +630,49 @@
     return res.url;
   }
 
-  // ── 中央名冊與本機快取 ──
+  // ── 中央名冊與本機快取（24 小時快取，背景更新，絕不擋首屏顯示） ──
+  const ROSTER_CACHE_KEY = "hua.ecard.v2:roster";
+  const ROSTER_CACHE_TTL = 24 * 60 * 60 * 1000;
+
+  function loadCachedRoster() {
+    try {
+      const raw = localStorage.getItem(ROSTER_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.members) && parsed.members.length) return parsed;
+    } catch (_) {}
+    return null;
+  }
+
+  function saveCachedRoster(members) {
+    try {
+      localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify({ ts: Date.now(), members }));
+    } catch (_) {}
+  }
+
   async function loadRoster() {
+    const cached = loadCachedRoster();
+    if (cached) {
+      state.roster = cached.members;
+      populateMemberSelects();
+      if (Date.now() - (cached.ts || 0) < ROSTER_CACHE_TTL) return;
+    } else {
+      state.roster = Object.values(LIB.seeds).map((s) => ({
+        memberNo: s.memberNo, name: s.name, profession: s.profession, chains: [s.chainCode]
+      }));
+      populateMemberSelects();
+    }
     if (window.HuaMembers && typeof window.HuaMembers.load === "function") {
       try {
         const res = await window.HuaMembers.load();
         if (res && res.ok && res.snapshot && Array.isArray(res.snapshot.members)) {
           state.roster = res.snapshot.members;
+          saveCachedRoster(res.snapshot.members);
           populateMemberSelects();
           return;
         }
       } catch (_) {}
     }
-    state.roster = Object.values(LIB.seeds).map((s) => ({
-      memberNo: s.memberNo, name: s.name, profession: s.profession, chains: [s.chainCode]
-    }));
-    populateMemberSelects();
   }
 
   function findRosterMember(no) {
@@ -665,7 +702,14 @@
     catch (_) { return null; }
   }
 
+  function cacheCard(p) {
+    if (!p || !p.memberNo) return;
+    try { localStorage.setItem(LOCAL_PREFIX + normMemberNo(p.memberNo), JSON.stringify(p)); }
+    catch (_) {}
+  }
+
   function saveLocalProfile(p) {
+    if (!p || !p.memberNo) return;
     try {
       localStorage.setItem(LOCAL_PREFIX + normMemberNo(p.memberNo), JSON.stringify(p));
       localStorage.setItem(LOCAL_OWNER_KEY, normMemberNo(p.memberNo));
@@ -1247,14 +1291,16 @@
   async function initLiff() {
     if (!CFG.liffId || window.location.protocol !== "https:") return;
     try {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://static.line-scdn.net/liff/edge/versions/2.32.1/sdk.js";
-        const t = setTimeout(() => reject(new Error("timeout")), 10000);
-        s.onload = () => { clearTimeout(t); resolve(); };
-        s.onerror = () => { clearTimeout(t); reject(new Error("error")); };
-        document.head.append(s);
-      });
+      if (!window.liff) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://static.line-scdn.net/liff/edge/versions/2.32.1/sdk.js";
+          const t = setTimeout(() => reject(new Error("timeout")), 8000);
+          s.onload = () => { clearTimeout(t); resolve(); };
+          s.onerror = () => { clearTimeout(t); reject(new Error("error")); };
+          document.head.append(s);
+        });
+      }
       await window.liff.init({ liffId: CFG.liffId });
       state.liffApi = window.liff;
       state.inClient = window.liff.isInClient();
@@ -1265,6 +1311,15 @@
         } catch (_) {}
       }
     } catch (_) { state.liffApi = null; }
+  }
+
+  function hideBootLoader() {
+    const loader = $("bootLoader");
+    if (loader) loader.hidden = true;
+  }
+
+  function profileFingerprint(p) {
+    try { return JSON.stringify(p || null); } catch (_) { return ""; }
   }
 
   document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => btn.closest("dialog").close()));
@@ -1282,19 +1337,22 @@
   $("btnClaimTemplate").onclick = () => startClaim("template");
 
   async function previewDemoCard(no, labelText) {
+    hideBootLoader();
     onboarding.hidden = true;
     $("deck").hidden = false;
     state.isOwnerView = true;
-    let card = null;
+    const localOrSeed = loadLocalProfile(no) || (LIB.seeds[no] ? Object.assign({ mode: "template" }, LIB.seeds[no]) : null);
+    if (localOrSeed) renderDeck(localOrSeed);
+    tell("目前顯示 " + labelText + "，點右上角「編輯名片」可建立自己的。");
     if (CFG.apiUrl) {
       try {
         const res = await apiGet({ id: no });
-        if (res && res.ok && res.card) card = res.card;
+        if (res && res.ok && res.card && profileFingerprint(res.card) !== profileFingerprint(state.profile)) {
+          cacheCard(res.card);
+          renderDeck(res.card);
+        }
       } catch (_) {}
     }
-    if (!card) card = Object.assign({ mode: "template" }, LIB.seeds[no] || LIB.seeds["003"]);
-    renderDeck(card);
-    tell("目前顯示 " + labelText + "，點右上角「編輯名片」可建立自己的。");
   }
 
   $("btnPreviewDemo003").onclick = () => previewDemoCard("003", "003 劉羿岑（預設模板示範）");
@@ -1305,29 +1363,75 @@
     const idParam = normMemberNo(qs.get("id"));
     state.viewId = idParam;
 
-    await Promise.all([loadRoster(), initLiff()]);
+    // 中央名冊完全背景載入，不擋首屏
+    loadRoster();
+    const liffPromise = initLiff();
 
     if (idParam) {
-      let card = null;
-      if (CFG.apiUrl) {
-        try {
-          const res = await apiGet({ id: idParam, viewerUid: (state.lineUser && state.lineUser.userId) || "" });
-          if (res && res.ok && res.card) {
-            card = res.card;
-            state.synced = true;
-            if (state.lineUser && res.ownerMatch) state.isOwnerView = true;
-          }
-        } catch (_) {}
+      // 1) 有本機快取或內建種子 → 0ms 秒開顯示
+      const instantCard = loadLocalProfile(idParam) || (LIB.seeds[idParam] ? Object.assign({ mode: "template" }, LIB.seeds[idParam]) : null);
+      if (instantCard) {
+        if (localStorage.getItem(LOCAL_OWNER_KEY) === idParam) state.isOwnerView = true;
+        hideBootLoader();
+        onboarding.hidden = true;
+        $("deck").hidden = false;
+        renderDeck(instantCard);
       }
-      if (!card) card = loadLocalProfile(idParam) || buildDefaultFromRoster(idParam);
-      if (!card) { card = Object.assign({ mode: "template" }, LIB.seeds["003"]); tell("找不到編號 " + idParam + " 的名片，先顯示示範版。"); }
-      if (!state.isOwnerView && localStorage.getItem(LOCAL_OWNER_KEY) === idParam) state.isOwnerView = true;
+
+      // 2) 立刻發起雲端查詢（不等 LIFF 初始化）
+      const cloudPromise = CFG.apiUrl ? apiGet({ id: idParam }).catch(() => null) : Promise.resolve(null);
+      const [cloudRes] = await Promise.all([cloudPromise, liffPromise]);
+
+      let finalCard = null;
+      if (cloudRes && cloudRes.ok && cloudRes.card) {
+        finalCard = cloudRes.card;
+        state.synced = true;
+        cacheCard(finalCard);
+      }
+      if (!finalCard && !instantCard) {
+        finalCard = buildDefaultFromRoster(idParam);
+      }
+      if (!finalCard && !instantCard) {
+        finalCard = Object.assign({ mode: "template" }, LIB.seeds["003"]);
+        tell("找不到編號 " + idParam + " 的名片，先顯示示範版。");
+      }
+
+      // 若在 LINE 內且已登入，背景確認本人權限
+      if (CFG.apiUrl && state.lineUser && state.lineUser.userId && finalCard) {
+        apiGet({ id: idParam, viewerUid: state.lineUser.userId }).then((r) => {
+          if (r && r.ok && r.ownerMatch) {
+            state.isOwnerView = true;
+            saveLocalProfile(finalCard);
+            updateOwnerChrome();
+          }
+        }).catch(() => {});
+      }
+
+      hideBootLoader();
       onboarding.hidden = true;
       $("deck").hidden = false;
-      renderDeck(card);
+      if (finalCard && (!instantCard || profileFingerprint(finalCard) !== profileFingerprint(state.profile))) {
+        if (!state.isOwnerView && localStorage.getItem(LOCAL_OWNER_KEY) === idParam) state.isOwnerView = true;
+        renderDeck(finalCard);
+      } else {
+        updateOwnerChrome();
+      }
       return;
     }
 
+    // 無 ?id（從圖文選單或直接開 /card/）：先檢查本機快取，有就秒出名片！
+    const savedOwner = normMemberNo(localStorage.getItem(LOCAL_OWNER_KEY));
+    const localCard = savedOwner ? loadLocalProfile(savedOwner) : null;
+    if (localCard) {
+      state.isOwnerView = true;
+      hideBootLoader();
+      onboarding.hidden = true;
+      $("deck").hidden = false;
+      renderDeck(localCard);
+    }
+
+    // 背景同步 LIFF 與分會雲端資料
+    await liffPromise;
     if (CFG.apiUrl && state.lineUser && state.lineUser.userId) {
       try {
         const res = await apiGet({ lineUserId: state.lineUser.userId });
@@ -1335,26 +1439,22 @@
           state.synced = true;
           state.isOwnerView = true;
           saveLocalProfile(res.card);
+          hideBootLoader();
           onboarding.hidden = true;
           $("deck").hidden = false;
-          renderDeck(res.card);
+          if (!localCard || profileFingerprint(res.card) !== profileFingerprint(state.profile)) {
+            renderDeck(res.card);
+          } else {
+            updateOwnerChrome();
+          }
           return;
         }
       } catch (_) {}
     }
 
-    const savedOwner = normMemberNo(localStorage.getItem(LOCAL_OWNER_KEY));
-    if (savedOwner) {
-      const localCard = loadLocalProfile(savedOwner);
-      if (localCard) {
-        state.isOwnerView = true;
-        onboarding.hidden = true;
-        $("deck").hidden = false;
-        renderDeck(localCard);
-        return;
-      }
-    }
+    if (localCard) return;
 
+    hideBootLoader();
     $("deck").hidden = true;
     onboarding.hidden = false;
   }

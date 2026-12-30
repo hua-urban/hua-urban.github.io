@@ -68,8 +68,31 @@ window.HuaCardFlex = (() => {
       .slice(0, 8);
 
     const bubbles = [];
+    const barPad = {
+      paddingTop: "12px",
+      paddingBottom: "12px",
+      paddingStart: "14px",
+      paddingEnd: "14px"
+    };
 
-    // 第 1 張：半身照／自製封面（不疊字，滿版呈現）
+    // 第 1 張：半身照／自製封面（不疊字，滿版呈現；單排清爽聯絡底欄）
+    const coverBtns = [];
+    if (lineUrl) {
+      coverBtns.push({ type: "button", style: "primary", color: mainColor, height: "sm", action: { type: "uri", label: "加 LINE", uri: lineUrl } });
+    }
+    if (telUrl) {
+      coverBtns.push({
+        type: "button",
+        style: lineUrl ? "secondary" : "primary",
+        color: lineUrl ? undefined : mainColor,
+        height: "sm",
+        action: { type: "uri", label: "打電話", uri: telUrl }
+      });
+    }
+    if (!coverBtns.length) {
+      coverBtns.push({ type: "button", style: "primary", color: mainColor, height: "sm", action: { type: "uri", label: "查看名片", uri: shareUrl } });
+    }
+
     const coverBubble = {
       type: "bubble",
       size: "mega",
@@ -81,42 +104,36 @@ window.HuaCardFlex = (() => {
         aspectMode: "cover",
         action: { type: "uri", label: "打開完整名片", uri: shareUrl }
       },
-      footer: {
+      footer: Object.assign({
         type: "box",
         layout: "horizontal",
-        spacing: "sm",
-        contents: [
-          ...(lineUrl ? [{ type: "button", style: "primary", color: mainColor, height: "sm", action: { type: "uri", label: "加 LINE", uri: lineUrl } }] : []),
-          ...(telUrl ? [{ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "打電話", uri: telUrl } }] : []),
-          ...(!lineUrl && !telUrl ? [{ type: "button", style: "primary", color: mainColor, height: "sm", action: { type: "uri", label: "查看完整名片", uri: shareUrl } }] : [])
-        ]
-      }
+        spacing: "md",
+        contents: coverBtns
+      }, barPad)
     };
     bubbles.push(coverBubble);
 
-    // 第 2～N 張：夥伴自製圖卡（滿版直式 2:3 呈現）
+    // 第 2～N 張：夥伴自製圖卡（不放任何按鈕，完整直式 2:3 居中呈現，避免底部多餘按鈕與裁切）
     slidesHttps.forEach((imgUrl, idx) => {
       bubbles.push({
         type: "bubble",
         size: "mega",
-        hero: {
-          type: "image",
-          url: imgUrl,
-          size: "full",
-          aspectRatio: "2:3",
-          aspectMode: "cover",
-          action: { type: "uri", label: "查看第 " + (idx + 2) + " 頁", uri: shareUrl }
+        styles: {
+          body: { backgroundColor: "#F6F4EF" }
         },
-        footer: {
+        body: {
           type: "box",
           layout: "vertical",
+          paddingAll: "0px",
+          justifyContent: "center",
           contents: [
             {
-              type: "button",
-              style: "link",
-              height: "sm",
-              color: mainColor,
-              action: { type: "uri", label: "打開 " + name + " 的完整名片", uri: shareUrl }
+              type: "image",
+              url: imgUrl,
+              size: "full",
+              aspectRatio: "2:3",
+              aspectMode: "cover",
+              action: { type: "uri", label: "查看第 " + (idx + 2) + " 頁", uri: shareUrl }
             }
           ]
         }
@@ -125,16 +142,14 @@ window.HuaCardFlex = (() => {
 
     const endCoverHttps = safeHttpsUrl(custom.endCoverUrl, "");
     if (endCoverHttps) {
-      const endBtns = [
-        { type: "button", style: "primary", color: accentColor, height: "sm", action: { type: "uri", label: "預約華都更線上例會", uri: guestUrl } }
-      ];
+      // 自訂末頁圖卡：維持單排清爽底欄，與第 1 張完全等高齊平、不再擠三顆按鈕
+      const endRow = [];
       if (bookingUrl) {
-        endBtns.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "線上挑時間約喝咖啡", uri: bookingUrl } });
+        endRow.push({ type: "button", style: "primary", color: accentColor, height: "sm", action: { type: "uri", label: "預約線上例會", uri: guestUrl } });
+        endRow.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "約喝杯咖啡", uri: bookingUrl } });
+      } else {
+        endRow.push({ type: "button", style: "primary", color: accentColor, height: "sm", action: { type: "uri", label: "預約華都更線上例會", uri: guestUrl } });
       }
-      const contactRow = [];
-      if (lineUrl) contactRow.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "加 LINE", uri: lineUrl } });
-      if (telUrl) contactRow.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "打電話", uri: telUrl } });
-      if (contactRow.length) endBtns.push({ type: "box", layout: "horizontal", spacing: "sm", contents: contactRow });
 
       bubbles.push({
         type: "bubble",
@@ -147,12 +162,12 @@ window.HuaCardFlex = (() => {
           aspectMode: "cover",
           action: { type: "uri", label: "打開完整名片", uri: shareUrl }
         },
-        footer: {
+        footer: Object.assign({
           type: "box",
-          layout: "vertical",
-          spacing: "sm",
-          contents: endBtns
-        }
+          layout: "horizontal",
+          spacing: "md",
+          contents: endRow
+        }, barPad)
       });
     } else {
       // 預設最後一張：「想約喝杯咖啡認識我？」行動卡
@@ -221,12 +236,12 @@ window.HuaCardFlex = (() => {
             }
           ]
         },
-        footer: {
+        footer: Object.assign({
           type: "box",
           layout: "vertical",
           spacing: "sm",
           contents: coffeeBtns
-        }
+        }, barPad)
       });
     }
 

@@ -203,12 +203,11 @@ window.HUA_CARD_DATA = Object.freeze({
         coverUrl: "https://lh3.googleusercontent.com/d/1fmutrcayI7mfud9HGdVqNF1N9xJEB3ZW=w1080",
         coverOverlay: false,
         slides: [
-          "https://lh3.googleusercontent.com/d/1ucfF3ReeB-5sf4tcD3vMpK8AxT7ZCWb8=w1080",
-          "https://lh3.googleusercontent.com/d/1HXNeSGHkCo_m1eD9lF9dqGL4jOaBqp6M=w1080"
+          "https://lh3.googleusercontent.com/d/1ucfF3ReeB-5sf4tcD3vMpK8AxT7ZCWb8=w1080"
         ],
         endCoverUrl: "https://lh3.googleusercontent.com/d/1JzFiwKjWSihej33JaxTR_nENisCFJtfM=w1080",
         coffeeHeadline: "想約喝杯咖啡認識我？",
-        coffeeNote: ""
+        coffeeNote: "來三重找我喝杯咖啡吧"
       }
     }
   }

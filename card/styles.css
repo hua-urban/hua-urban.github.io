@@ -41,6 +41,27 @@ button:disabled { opacity: .52; cursor: default; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 [hidden] { display: none !important; }
 
+.boot-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46vh;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.boot-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid rgba(13, 61, 56, 0.16);
+  border-top-color: var(--main);
+  animation: hua-spin .75s linear infinite;
+}
+@keyframes hua-spin { to { transform: rotate(360deg); } }
+
 /* ── 頂部「我的名片」操作列（僅個人模式顯示，公開瀏覽他人名片時隱藏） ── */
 .owner-bar {
   max-width: 444px;
@@ -691,7 +712,14 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 /* ── 自己設計模式：滑動名片檢視樣式（滿版直式圖卡＋想約喝杯咖啡認識我固定結尾卡） ── */
+.CUSTOM section.rail { align-items: flex-start; }
 .CUSTOM article.card { background: #ffffff; border-radius: 18px; }
+.footer-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 7px;
+}
 .custom-media-wrap {
   position: relative;
   width: 100%;
