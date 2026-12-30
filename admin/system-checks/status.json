@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T17:34:50.936Z",
+  "updatedAt": "2026-12-30T22:55:11.875Z",
   "audit": {
     "checkedAt": "2026-12-30T11:16:00Z",
     "status": "failed",
@@ -48,8 +48,8 @@
     {
       "name": "培訓進度回報",
       "status": "success",
-      "completedAt": "2026-12-30T17:32:00Z",
-      "url": "https://github.com/hua-urban/bni-training/actions/runs/52803187303"
+      "completedAt": "2026-12-30T17:38:34Z",
+      "url": "https://github.com/hua-urban/bni-training/actions/runs/52804354918"
     },
     {
       "name": "新人保溫箱",
@@ -77,9 +77,9 @@
     },
     {
       "name": "華都更官網",
-      "status": "failed",
-      "completedAt": "2026-12-30T15:56:41Z",
-      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/52785900224"
+      "status": "success",
+      "completedAt": "2026-12-30T19:14:32Z",
+      "url": "https://github.com/hua-urban/hua-urban.github.io/actions/runs/52821144444"
     },
     {
       "name": "來賓報名",
@@ -120,6 +120,6 @@
   ],
   "notification": {
     "status": "accepted",
-    "key": "backend-contract-e5f9ce52d2c5a19c"
+    "key": "backend-contract-9a250923bfc1ecc3"
   }
 }
