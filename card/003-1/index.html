@@ -160,8 +160,100 @@ article:first-child .quote .split{display:block}
 .chain+ p{line-height:1.5}
 @media(max-width:350px){.C .person p{font-size:13px}.C .person{padding-left:4.2%}.C h1{font-size:30px}.B .job{font-size:13px}}
 .C .quote .first{padding-left:1em}
+
+/* 給瀏覽器的上下工具列留位置，字和按鈕保持原有可讀尺寸。 */
+body{min-height:0;padding-block:max(8px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+:root{--trim:0px}
+article{--side:5.35%}
+.A .scene,.B .scene{--image-h:46.72cqw;--cut:clamp(0px,var(--trim),calc(var(--image-h) - 74px));height:calc(var(--image-h) - var(--cut));background-position-y:calc(2.4% - var(--cut)*.42)}
+.B .scene{--image-h:45.05cqw}
+.A article:first-child .scene{background-position-y:calc(2.4% - var(--cut)*.18)}
+:is(.A,.B) article:nth-of-type(n+3) .scene{background-position-y:calc(97.6% + var(--cut)*.45)}
+.C header{height:max(116px,calc(49.16cqw - var(--trim)));aspect-ratio:auto}
+.heading{padding-top:12px}
+h1{font-size:clamp(29px,9.6cqw,35px)}
+.person{row-gap:3px}
+.B .heading{min-height:clamp(82px,25.5cqw,94px);padding-block:8px}
+.content{line-height:1.44;gap:8px;padding-top:10px}
+article:first-child .content{gap:8px}
+article:first-child .intro{gap:12px;padding:0 0 2px}
+.A .quote,.B .quote{font-size:clamp(21px,6.65cqw,24px);line-height:1.38}
+.A .quote:before{margin-bottom:7px}
+.contact p{min-height:39px}
+.chain li{padding-block:2px}
+.chapter{gap:1px;margin-top:3px}
+.chapter li{line-height:1.39}
+.meeting{padding:7px 0}
+footer{padding:8px var(--side) 12px}
+.page{margin-bottom:6px}
+.pair{gap:7px;margin-bottom:7px}
+.action,.picker{min-height:44px}
+.share,.reserve{min-height:46px}
+.tools{margin:2px auto 0;gap:6px}
+#notice{bottom:max(14px,env(safe-area-inset-bottom))}
+@media(max-width:1219px){
+ .single-row footer{display:grid;grid-template-columns:.96fr .96fr 1.13fr;column-gap:6px;padding-block:7px 12px}
+ .single-row .page{grid-column:1/-1;margin-bottom:6px}
+ .single-row .pair{display:contents}
+ .single-row footer .action{gap:4px;font-size:clamp(14px,4.7cqw,16px);padding:4px 2px;min-height:46px;white-space:nowrap}
+ .single-row footer .action .symbol{width:17px;height:17px}
+ .single-row footer .share{font-weight:700}
+ .single-row .intro{padding-bottom:2px}
+ .snug .content{gap:6px;padding-top:8px;font-size:15px;line-height:1.42}
+ .snug .heading{padding-top:9px}
+ .snug .B .heading{padding-block:6px;min-height:clamp(78px,24.5cqw,90px)}
+ .snug :is(.chain,.chapter) li{line-height:1.34}
+ .snug .chain li{padding-block:1px}
+ .snug .chapter{gap:1px}
+ .snug .chain+p{line-height:1.4}
+ .snug .contact p{min-height:36px}
+ .snug .contact p:first-child{font-size:16px}
+ .snug .topic,.snug .callout,.snug .motto{font-size:15px}
+ .snug .C .heading{padding-top:0}
+ .snug .C .person h1{margin-bottom:2px}
+ .snug .C .person p{line-height:1.43}
+ .snug .C .person h1,.snug h1{font-size:clamp(28px,9cqw,33px)}
+ .snug .C article:first-child .intro{gap:13px;padding-block:4px}
+ .snug .C .prof{padding-top:9px}
+ .snug .page{margin-bottom:4px}
+ .snug .meeting{padding:5px 0}
+ .snug footer{padding-block:6px 10px}
+ .snug .time{font-size:clamp(28px,9cqw,34px)}
+ .snug .action{min-height:44px}
+ .snug .reserve{min-height:46px}
+ .snug #deck article:first-child .intro{gap:8px}
+ .snug .quote:before{margin-bottom:5px}
+ .snug .B .quote:before,.snug .C .quote:before{display:none}
+ .snug .C header{height:max(104px,calc(49.16cqw - var(--trim)))}
+ .shortest .content{font-size:14px;line-height:1.35;gap:5px;padding-top:6px}
+ .shortest .chapter{gap:0;margin-top:1px}
+ .shortest .chapter li{line-height:1.32}
+ .shortest .chapter-box>p{margin-bottom:2px}
+ .shortest .B .heading{padding-block:4px;min-height:70px}
+ .shortest .topic,.shortest .motto,.shortest .callout{font-size:14px}
+ .shortest .content .chain b{font-size:17px}
+ .shortest .C header{height:max(99px,calc(49.16cqw - var(--trim)))}
+ .shortest .heading:not(.C .heading){padding-top:6px}
+ .shortest footer{padding-block:5px 8px}
+ .shortest footer .action{min-height:44px}
+ .shortest .page{line-height:16px}
+ .shortest .intro .quote{font-size:20px}
+ .shortest .time{font-size:28px}
+ .shortest .meeting{padding:4px 0}
+}
+@media(max-width:359px){
+ .single-row footer .action{font-size:14px;gap:3px}
+ .single-row footer .action .symbol{width:15px;height:15px}
+ .picker{padding-inline:2px}
+ .tools{gap:2px}
+ .C .person{padding-left:0}
+ .contact p:last-child{font-size:13px}
+ article{--side:4.9%}
+ .C .person p{font-size:13px}
+}
+@media(min-width:1220px){body{padding-block:20px}}
 </style></head><body><div id="deck"><main class="A"><section tabindex="0" aria-label="劉羿岑的華都更名片，左右滑動切換"><article aria-label="個人名片"><header><div class="scene"><img id="portrait" alt="劉羿岑" hidden></div><div class="heading"><div class="person"><h1>劉羿岑</h1><p><span class="company">國際精工股份有限公司</span> <span class="job">淨零永續規劃師</span></p></div></div></header><div class="content"><div class="intro"><p class="prof"><span>專業別：</span>永續與 AI 協作教練</p><p class="quote">吹最舒服的風，<br class="split">節能舒適輕鬆</p></div>
-<div class="contact"><p><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABLUlEQVR42u3dwRHCMAwFUUdDnxwYqmI4UCm0EIZgWcrbBlC8+tjOIRoDAACksM38sev99q6yMK/Hc8rahMXPrTcsfG79MfMhZsX6qL+fGc2z6f7cPSEGUgndn/s8EtDxHrCnW1bckDPqloBue0DV7t9b19F7gQR0PQVV6/6s+iTgbAkAAQSAAAJAAAEggAACQAABIIAAEEAACCAABBAAAggAAQSAAAJAAAEggAAQQAAIIAAEEAACCAABBIAAAkAAASCAABBAAAggAF9xGSf4Yu3K36mTAAIIAAEEgAAC4B5Q71vTEkAASglYfbjP7PokoFsCMsaAGOKDsdwow26D3P51JJaArqegbhcowzwl4PeuqTZPeEbd0W1AcrUB1OFlWm794a3mOd/CAgDy+QADjGHxFll97QAAAABJRU5ErkJggg=="><span>手機：0912-191-569</span></p><p><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAACYUlEQVR42u2dSVIDMQxFW6rcM4tUTkWx4KRhT4WkY0u2hvcPAI1ea7TaHAdCCCGEEEIIoaWS2R9wvd8eFg/y8/UtHQFolAexAlkegLehuoHQUSN5GKqjF0hUA3XJCXqgHABWh4cu4QgP2KyL1ds4ErO7lp5pPKADIN319qMAHnAGXHUvUOr15jmgO8AUZWjlMEQfAIDeyRgPAAAnYmlUMQwRggDQOxnjAdkBWL+R77ygWrJWEm1wACvjcscDmlQ5oGKvoFGqEzbjgsf9qp2yZqjRK48plKonEQBrL+DAP3gV1GFCqrvmNSxlbfQAQs8kAO+KqNPhjHLwkhTAjBewERfAA9ioMwDg/SazHc0RZI3l3FdGZDf0YB0lPYAVXlAVwuUINPfZbeS/v39FeJRII4azADwMsytPyY5YbQHB0jA7wcuuhGkFYcYwoyHPEoRWqO9HLg+ZbRCtnl92l43/wfKapnok+hmPkAi1uweEZz/Xu8oaASFRGqhnD5+19v8EhETqYr08YVc/cgaERBslrI7fnh4YBoB1fb96Jd7zeFWiDtVWlLKfJk2PvkEiTzbPGmjEMDOlo2WjKNHHy58YavW6i0XXLxlm/Fahwmuo9u5vCQlgxeDter89VoyUZwBoloZlZP6S4bgz3X1BXrf2cltKkOuTuayjGQit8j1AVhBa7aOMbCC06pcxWUBo5Jl6BxDS+bKmVVsVYTvhiGuK1rOncgAi/DeP9NPQbou7pQFEBxHqRKwbiDP5pNydcVblK2VoYg8JtRfUCUq4zbguUELuhnaAwrfOCCGEEEIIoRH9AtBIxWoM4SekAAAAAElFTkSuQmCC"><span>電話：02-2268-0565</span></p><p><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABqElEQVR42u3cO1LEMBBFUaHyPgkoVkURsFKIyGBq/FGrWz43nQnsd0tu2WqpNQAAAAAAAAAAAAzl5dGPr+9v3yK6hq+Pzz+z7sKP4b88u/DnSujCnyuhi2QuBBBAACayRc137zClTDECVp9FXX1/vcJFrhr+0BqwmoRR97MdfcY/c0G//6lcF/YEvyeb0yNgT6hVR8OR8EMfQStLiAj/khqwooSo8C97D1ilLkQGP2QWVHk0zAh/yDS0ooRZ4Q97D6gkYWb4Q74FVakLs4MP+xqacTRkCT/sc3QmCZnCD10PyCAhW/hDa0CmupAx+KkrYpGjIXP4U5ckIyRkD3/6mvBICRXCD68BEXWhSvDpuiKuGA3Vwk/XlnJGQsXwU/YFHZFQNfwUNeCqulC1X6lX3NTQFmoW61V3lqzSqdcrb+9ZoU1ya63WHqtnnvmV+pD6KpvdqjYH95V2HFbswNtaW2vbZ7NBAwQQAAIIAAEEgAACQAABIIAAEEAA2tn1AGfKGQEEgAACMEjAHc58a4maCfpdD97L0snR73z6oTYaAAAAAAAAAAAQwQ/MXQgJMMXLvwAAAABJRU5ErkJggg=="><span>Email：yitsen.liu@amatg.com.tw</span></p></div>
+<div class="contact"><p><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABLUlEQVR42u3dwRHCMAwFUUdDnxwYqmI4UCm0EIZgWcrbBlC8+tjOIRoDAACksM38sev99q6yMK/Hc8rahMXPrTcsfG79MfMhZsX6qL+fGc2z6f7cPSEGUgndn/s8EtDxHrCnW1bckDPqloBue0DV7t9b19F7gQR0PQVV6/6s+iTgbAkAAQSAAAJAAAEggAACQAABIIAAEEAACCAABBAAAggAAQSAAAJAAAEggAAQQAAIIAAEEAACCAABBIAAAkAAASCAABBAAAggAF9xGSf4Yu3K36mTAAIIAAEEgAAC4B5Q71vTEkAASglYfbjP7PokoFsCMsaAGOKDsdwow26D3P51JJaArqegbhcowzwl4PeuqTZPeEbd0W1AcrUB1OFlWm794a3mOd/CAgDy+QADjGHxFll97QAAAABJRU5ErkJggg=="><span>手機：0912-191-569</span></p><p><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABqElEQVR42u3cO1LEMBBFUaHyPgkoVkURsFKIyGBq/FGrWz43nQnsd0tu2WqpNQAAAAAAAAAAAAzl5dGPr+9v3yK6hq+Pzz+z7sKP4b88u/DnSujCnyuhi2QuBBBAACayRc137zClTDECVp9FXX1/vcJFrhr+0BqwmoRR97MdfcY/c0G//6lcF/YEvyeb0yNgT6hVR8OR8EMfQStLiAj/khqwooSo8C97D1ilLkQGP2QWVHk0zAh/yDS0ooRZ4Q97D6gkYWb4Q74FVakLs4MP+xqacTRkCT/sc3QmCZnCD10PyCAhW/hDa0CmupAx+KkrYpGjIXP4U5ckIyRkD3/6mvBICRXCD68BEXWhSvDpuiKuGA3Vwk/XlnJGQsXwU/YFHZFQNfwUNeCqulC1X6lX3NTQFmoW61V3lqzSqdcrb+9ZoU1ya63WHqtnnvmV+pD6KpvdqjYH95V2HFbswNtaW2vbZ7NBAwQQAAIIAAEEgAACQAABIIAAEEAA2tn1AGfKGQEEgAACMEjAHc58a4maCfpdD97L0snR73z6oTYaAAAAAAAAAAAQwQ/MXQgJMMXLvwAAAABJRU5ErkJggg=="><span>Email：yitsen.liu@amatg.com.tw</span></p></div>
 </div><footer><div class="page"><div class="track" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>1／4</div><div class="pair"><a class="action" href="https://line.me/ti/p/SjolcF43tw" target="_blank" rel="noopener noreferrer"><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAqElEQVR42u3bsQ2AIBBA0cMxKEzcfygTCtbADYiJDSfvtTaYL1Z3EQAAAAAAwN+VjIeu1zlmz/vd0rzX4RsUQAAEEAABBEAAARBAAAQQAAEEQAABEEAABBAAAQRAAAEQQAAECMO58W5QdgdfhoHdAL8gARBAAAQQAEt6lvQQQAAEEAABBEAAARBAAAQQAAEEQAABEEAABBAAAQRAAAEQQAAAAAAAAGBtDw9RDID6HaCOAAAAAElFTkSuQmCC">加 LINE</a><a class="action" href="tel:+886912191569"><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAACY0lEQVR42u2dyW0DMQxFh4Sr8MGA+y8qQA5pw7kHjj2WSInL+wUkE77hKo5yHAghhBBCCCGElkpmf8D1fntYPMjP17d0BKBRHsQKZHkA3obqBkJHjeRhqI5eIFEN1CUn6IFyAFgdHrqEIzxgsy5Wb+NIzO5aeqbxgA6AdNfbjwJ4wBlw1b1Aqdeb54DuAFOUoZXDEH0AAHonYzwAAJyIpVHFMEQIAkDvZIwHZAdg/Ua+84JqyVpJtMEBrIzLHQ9oUuWAir2CRqlO2IwLHverdsqaoUavPKZQqp5EAKy9gAP/4FVQhwmp7prXsJS10QMIPZMAvCuiToczysFLUgAzXsBGXAAPYKPOAID3m8x2NEeQNZZzXxmR3dCDdZT0AFZ4QVUIlyPQ3Ge3kf/+/hXhUSKNGM4C8DDMrjwlO2K1BQRLw+wEL7sSphWEGcOMhjxLEFqhvh+5PGS2QbR6ftldNv4Hy2ua6pHoZzxCItTuHhCe/VzvKmsEhERpoJ49fNba/xMQEqmL9fKEXf3IGRASbZSwOn57emAYANb1/eqVeM/jVYk6VFtRyn6aND36Bok82TxroBHDzJSOlo2iRB8vf2Ko1esuFl2/ZJjxW4UKr6Hau78lJIAVg7fr/fZYMVKeAaBZGpaR+UuG48509wV53drLbSlBrk/mso5mILTK9wBZQWi1jzKygdCqX8ZkAaGRZ+odQEjny5pWbVWE7YQjrilaz57KAYjw3zzST0O7Le6WBhAdRKgTsW4gzuSTcnfGWZWvlKGJPSTUXlAnKOE247pACbkb2gEK3zojhBBCCCGERvQL5t62IBFPuJkAAAAASUVORK5CYII=">打電話</a></div><button class="action share"><img class="symbol" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABcUlEQVR42u3bMXLDMAxEUWon97+yUqVwGjszEUmA77cuCO03ZYmAxwAAAEu4qhZ+3/f9ciHXdRGwKPzKItIp/E8+J+DB8CtKSLfwq0lIx/ArSUjX8KtISOfwK0hI9/B3l5ATwt9ZQk4Jf1cJOSn8HSXktPB3k5Bu4f/lLGgHCakU/qfhVpKQbuFXk5CO4VeSkK7hV5GQzuFXkJDu4e8uISeEv7OEnBL+rhK2OoqY1VB/4n2ivIDZ0wzv1ptVT04M/926M+vJ6oBXz/H8Xn92PVn5bdtliOqnjhX1XN0Gs0zGgQAC8DFfK7pZO9+nZ19POk+dVWipRvhrJUT4ayX4EfYURAAI8B4wOhwvz6j9vx9A7AC3IAJAAAEggAAQQAAIIAAEEAACCAABQ0NmFGuY2AEggAAQQAAIIAAEEAACCAABBIAAAkAAASCAAIxHe8L+SW8HEAACCMBDAroNR42FQ2MxobZ2Yi/GBI1LAgAA4Di+AZ1A1JrgWNuQAAAAAElFTkSuQmCC">分享名片</button></footer></article>
 <article aria-label="我的產業鏈"><header><div class="scene"></div><div class="heading"><h2><small>我的產業鏈</small>房產金融Ｘ<br class="split">品牌經營鏈</h2></div></header><div class="content">
 
@@ -174,7 +266,7 @@ article:first-child .quote .split{display:block}
 
 <p class="topic">以都市更新為主題的商務分會</p>
 <p>我們做都更和老屋改建。設計、建材、<span style="white-space:nowrap">法律</span>、金融，碰到案子互相引薦。</p>
-<div><p style="font-weight:700;margin-bottom:6px">50 多位夥伴，五條產業鏈：</p>
+<div class="chapter-box"><p style="font-weight:700">50 多位夥伴，五條產業鏈：</p>
 <ol class="chapter"><li>地主改建整合</li><li>老屋現金流升級</li><li>高齡安居Ｘ資產傳承</li><li>商用不動產升級</li><li>房產金融Ｘ品牌經營</li></ol></div>
 <p class="motto">加入華都更　大家都更好了</p>
 <a class="action site" href="https://hua-urban.com/" target="_blank" rel="noopener noreferrer">分會網站</a>
@@ -262,4 +354,31 @@ if(bar){
 bind();
 document.addEventListener('keydown',e=>{if(!desktop.matches&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}});
 desktop.addEventListener('change',()=>go(current));
+
+/* 以手機真正可見的高度量四張卡。整頁依然可捲動，放大字體時不遮字。 */
+const page003=document.documentElement;
+function fit003(){
+ const viewport=window.visualViewport;
+ if(viewport&&viewport.scale>1.02)return;
+ page003.classList.remove('single-row','snug','shortest');
+ page003.style.removeProperty('--trim');
+ if(desktop.matches)return;
+ const budget=Math.min(window.innerHeight,viewport?.height || window.innerHeight)-5;
+ const over=()=>Math.ceil(document.body.getBoundingClientRect().height-budget);
+ if(over()>0)page003.classList.add('single-row');
+ if(over()>18)page003.classList.add('snug');
+ if(over()>52)page003.classList.add('shortest');
+ const shift=over();
+ if(shift>0)page003.style.setProperty('--trim',shift+'px');
+}
+let resize003=0;
+function requestFit003(){
+ cancelAnimationFrame(resize003);
+ resize003=requestAnimationFrame(fit003)
+}
+fit003();
+window.addEventListener('resize',requestFit003,{passive:true});
+window.visualViewport?.addEventListener('resize',requestFit003,{passive:true});
+window.addEventListener('pageshow',requestFit003);
+document.fonts?.ready.then(requestFit003);
 </script></body></html>
