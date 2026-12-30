@@ -913,7 +913,73 @@ nav.dots button { min-width: 0; flex: 0 1 44px; }
 .pill-btn, .qt-btn, .btn-pri, .btn-sec, .dlg-close, .mini-op, .pt-btn, .ps-btn { min-height: 44px; }
 .dlg-close { width: 44px; flex: none; }
 #notice { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
-#editErr { scroll-margin-block: 66px 16px; }
+/* 編輯時只有欄位捲動，讓儲存鍵及提示留在手機可見範圍。 */
+#editDialog[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: var(--edit-top, 3vh) 0 auto;
+  margin: 0 auto;
+  height: var(--edit-height, 94vh);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+#editDialog .dlg-head {
+  flex: none;
+  position: static;
+  padding: 8px 18px;
+  margin: 0;
+  border-color: #dbe3e0;
+}
+#editForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#editFields {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+  padding: 14px 18px 20px;
+}
+#editFields > * { flex: none; }
+#editFields .field :is(input, select, textarea), #editFields button { scroll-margin-block: 8px; }
+#editForm[data-mode="template"] .template-required::after {
+  content: "必填";
+  margin-left: 7px;
+  color: #a21830;
+  font-size: 13px;
+  font-weight: 500;
+}
+#editFields [aria-invalid="true"] {
+  border-color: #b61931;
+  outline: 2px solid #b61931;
+  outline-offset: 1px;
+}
+#editFields [aria-invalid="true"]:is(input[type="checkbox"],button) { outline-offset: 2px; }
+#editForm .save-panel {
+  flex: none;
+  border-top: 1px solid #dbe3e0;
+  padding: 9px 18px 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: white;
+}
+#editForm .dlg-actions { display: grid; grid-template-columns: minmax(68px, 1fr) minmax(0, 2.35fr); gap: 10px; margin-top: 7px; }
+#editForm .dlg-actions button { padding: 9px 6px; min-height: 46px; font-size: 16px; }
+#editForm #btnSaveCard { background: #bc1933; }
+#editForm #btnSaveCard:disabled { opacity: 1; background: #67444b; }
+#editForm #saveHint { color: #4e5955; font-size: 13px; line-height: 1.4; }
+#editForm #editErr { margin: 0; font-size: 14px; line-height: 1.4; max-height: 4.2em; overflow-y: auto; overflow-wrap: anywhere; }
+#editErr:not([hidden]) + #saveHint { display: none; }
+#editDialog > #notice { position: absolute; inset-block: 62px auto; max-width: 92%; }
+#editDialog.compact-editor .dlg-head { padding-block: 2px; }
+#editDialog.compact-editor .save-panel { padding-block: 5px; }
+#editDialog.compact-editor .dlg-actions { margin-top: 4px; }
+#editDialog.compact-editor #editErr { max-height: 2.8em; }
 dialog[open] { overscroll-behavior: contain; }
 dialog .field :is(select, input, textarea) { scroll-margin-top: 80px; }
 

@@ -8,13 +8,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="BNI 華都更分會夥伴專屬電子名片：支援自己設計上傳圖卡或三款預設風格直接套用，一鍵分享到 LINE。">
 <title>BNI 華都更分會｜電子名片</title>
-<link rel="stylesheet" href="styles.css?v=8b7cb627e4">
+<link rel="stylesheet" href="styles.css?v=63df7fa653">
 <script defer src="../assets/member-registry.js"></script>
 <script defer src="config.js?v=92f8be1fe7"></script>
 <script defer src="chains.js?v=316f9a104e"></script>
 <script defer src="prompts.js"></script>
 <script defer src="flex.js?v=18f1f90113"></script>
-<script defer src="app.js?v=afdb61be19"></script>
+<script defer src="app.js?v=b5c80be4bd"></script>
 </head>
 <body>
 <div id="bootLoader" class="boot-loader" aria-live="polite">
@@ -101,7 +101,8 @@
     <h2 id="editDlgTitle">編輯電子名片</h2>
     <button type="button" class="dlg-close" data-close aria-label="關閉">✕</button>
   </div>
-  <form id="editForm" class="form-grid">
+  <form id="editForm">
+    <div id="editFields" class="form-grid">
     <p class="info-box" id="registerHint" hidden>沿用原本的分會編號，可重新選擇製作方式、風格、產業鏈及修改內容。按「儲存名片」才會更新，取消會保留原名片。</p>
     <div class="field" id="memberSelectWrap">
       <label for="fMemberNo">分會夥伴</label>
@@ -126,19 +127,19 @@
 
     <!-- ── 區塊 A：基本資料（兩種模式共用） ── -->
     <div class="field">
-      <label for="fCompany">公司／品牌</label>
+      <label class="template-required" for="fCompany">公司／品牌</label>
       <input id="fCompany" name="company" required maxlength="40" placeholder="例：窩的家集團">
     </div>
     <div class="field">
-      <label for="fProfession">專業別</label>
+      <label class="template-required" for="fProfession">專業別</label>
       <input id="fProfession" name="profession" required maxlength="40" placeholder="例：仲介經紀人-新北市三重、蘆洲、新莊">
     </div>
     <div class="field">
-      <label for="fSlogan">一句話介紹</label>
+      <label class="template-required" for="fSlogan">一句話介紹</label>
       <textarea id="fSlogan" name="slogan" rows="2" required maxlength="60" placeholder="例：幫房東把房子變成穩定現金流"></textarea>
     </div>
     <div class="field">
-      <label for="fSpecialty">主要服務</label>
+      <label class="template-required" for="fSpecialty">主要服務</label>
       <input id="fSpecialty" name="specialty" required maxlength="60" placeholder="例：老屋翻修評估、包租代管、買賣整合">
     </div>
 
@@ -278,7 +279,7 @@
       <input id="fPhone" name="phone" type="tel" maxlength="24" placeholder="0912-345-678">
     </div>
     <div class="field">
-      <label for="fEmail">Email</label>
+      <label for="fEmail">電子郵件</label>
       <input id="fEmail" name="email" type="email" maxlength="80" placeholder="name@company.com">
     </div>
     <div class="field">
@@ -287,11 +288,14 @@
       <small>LINE 主頁 → 加好友 → 行動條碼 → 複製連結</small>
     </div>
 
-    <p class="prompt-tip" id="saveHint"></p>
-    <p id="editErr" class="err-box" role="alert" hidden></p>
-    <div class="dlg-actions">
-      <button type="button" class="btn-sec" data-close>取消</button>
-      <button type="submit" class="btn-pri" id="btnSaveCard">儲存名片</button>
+    </div>
+    <div class="save-panel">
+      <p id="editErr" class="err-box" role="alert" aria-atomic="true" hidden></p>
+      <p id="saveHint" class="prompt-tip" role="status" aria-atomic="true"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn-sec" data-close>取消</button>
+        <button type="submit" class="btn-pri" id="btnSaveCard" aria-describedby="saveHint">儲存名片</button>
+      </div>
     </div>
   </form>
 </dialog>

@@ -1091,7 +1091,7 @@
     $("chainSummary").classList.toggle("empty", !count);
     $("btnAllChains").textContent = count === allChains.length ? "全部取消" : "全選";
     $("btnDemoApply").disabled = !count;
-    if (count && $("editErr").textContent === "請至少勾選一條產業鏈。") $("editErr").hidden = true;
+    if (count && fieldWithError === $("fChainA")) clearEditError();
   }
 
   for (const code of allChains) {
@@ -1131,6 +1131,8 @@
 
   function setDraftMode(mode) {
     state.draftMode = mode === "custom" ? "custom" : "template";
+    editForm.dataset.mode = state.draftMode;
+    clearEditError();
     $("modeSwitch").querySelectorAll(".ms-btn").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.mode === state.draftMode));
     });
@@ -1165,19 +1167,93 @@
     renderLivePreview();
   }
 
-  function setEditError(message) {
-    const box = $("editErr");
-    box.textContent = message;
-    box.hidden = false;
-    box.scrollIntoView?.({block:"nearest"});
+  // 編輯窗依手機鍵盤實際留下的空間排版。只捲動內容，不移動儲存列。
+  const editFields = $("editFields");
+  function fitEditorViewport() {
+    if (!editDialog.open) return;
+    const vv = window.visualViewport;
+    if (vv?.scale > 1.02) return;
+    const height = Math.min(window.innerHeight, vv?.height || window.innerHeight);
+    if (!height) return;
+    const panel = Math.min(900, Math.floor(height * (height < 480 ? 0.98 : 0.94)));
+    const changed = editDialog.style.getPropertyValue("--edit-height") !== panel + "px";
+    editDialog.style.setProperty("--edit-height", panel + "px");
+    editDialog.style.setProperty("--edit-top", Math.round((vv?.offsetTop || 0) + (height - panel) / 2) + "px");
+    editDialog.classList.toggle("compact-editor", height < 480);
+    const active = document.activeElement;
+    if (changed && editFields.contains(active) && active.matches("input, textarea, select")) {
+      active.scrollIntoView({block:"nearest", inline:"nearest"});
+    }
   }
+  window.addEventListener?.("resize", fitEditorViewport, {passive:true});
+  window.visualViewport?.addEventListener("resize", fitEditorViewport, {passive:true});
+  window.visualViewport?.addEventListener("scroll", fitEditorViewport, {passive:true});
+
+  let fieldWithError = null;
+  function clearEditError() {
+    if (fieldWithError) {
+      fieldWithError.removeAttribute("aria-invalid");
+      fieldWithError.removeAttribute("aria-errormessage");
+      fieldWithError = null;
+    }
+    $("editErr").hidden = true;
+    $("editErr").textContent = "";
+  }
+
+  function setEditError(message, fieldId) {
+    clearEditError();
+    const box = $("editErr");
+    box.hidden = false;
+    box.textContent = message;
+    box.scrollTop = 0;
+    const field = fieldId && $(fieldId);
+    if (!field || field.disabled) return;
+    const folded = field.closest("details");
+    if (folded) folded.open = true;
+    fieldWithError = field;
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-errormessage", "editErr");
+    field.focus?.({preventScroll:true});
+    field.scrollIntoView?.({block:"center", inline:"nearest"});
+  }
+
+  function fieldError(fieldId, message) {
+    const err = new Error(message);
+    err.fieldId = fieldId;
+    throw err;
+  }
+
+  // 保留瀏覽器的必填、電子郵件及網址檢查，改在送出時用固定的繁中提示引導修正。
+  // 原生浮窗在部分手機內建瀏覽器會被擋住，且會在 submit 事件前中止。
+  editForm.noValidate = true;
+  function validateEditFields() {
+    for (const field of editForm.querySelectorAll("input, textarea, select")) {
+      if (!field.willValidate) continue;
+      if (field.required && !field.value.trim()) {
+        if (field.id === "fMemberNo") fieldError(field.id, "請先選擇你的分會編號與姓名。");
+        const label = field.labels?.[0]?.textContent.trim() || "必填欄位";
+        fieldError(field.id, "請填寫「" + label + "」。");
+      }
+      if (field.validity.valid) continue;
+      if (field.id === "fEmail") fieldError(field.id, "請輸入完整的電子郵件地址，或將這欄留空。");
+      if (field.id === "fBookingUrl") fieldError(field.id, "預約網址請以 https:// 開頭，或將這欄留空。");
+      const label = field.labels?.[0]?.textContent.trim() || "表單";
+      fieldError(field.id, "請檢查「" + label + "」的格式或長度。");
+    }
+  }
+  editForm.addEventListener("input", e => {
+    if (fieldWithError && e.target === fieldWithError) clearEditError();
+  });
 
   function setEditBusy(edit) {
     const busy = edit.pending || edit.saving;
     const btn = $("btnSaveCard");
     btn.disabled = Boolean(busy);
     btn.textContent = edit.saving ? "儲存中…" : edit.pending ? "處理圖片中…" : "儲存名片";
-    editForm.inert = edit.saving;
+    $("saveHint").textContent = edit.saving ? "正在儲存，請保持此頁開啟。"
+      : edit.pending ? "圖片處理完成後即可儲存。"
+      : CFG.apiUrl ? "儲存後，名片和圖片會公開。" : "只儲存到這台裝置，不會公開。";
+    editFields.inert = edit.saving;
     editForm.setAttribute("aria-busy", String(Boolean(busy)));
     editDialog.querySelectorAll("[data-close]").forEach(b => { b.disabled = edit.saving; });
     ["btnPickPhoto","btnUseLinePhoto","btnClearPhoto","btnPickCover","btnClearCover",
@@ -1196,8 +1272,6 @@
     state.promptSourceMode = "form";
     state.promptStyleChoice = "auto";
     setEditBusy(state.edit);
-    $("editErr").hidden = true;
-    $("editErr").textContent = "";
     const choice = $("fMemberNo");
     if (locked && no && !findRosterMember(no)) {
       const own = el("option", null, "NO." + no + " " + state.edit.name);
@@ -1251,11 +1325,9 @@
     $("editDlgTitle").textContent = locked ? "重新註冊名片" : "建立電子名片";
     $("registerHint").hidden = !locked;
     fillEditDraft(p, locked, mode);
-    $("saveHint").textContent = CFG.apiUrl
-      ? "儲存後，名片與上傳的圖片可透過公開連結瀏覽。請確認內容適合公開。"
-      : "本機預覽只存到這台裝置，不會上傳或產生公開連結。";
     editDialog.showModal();
-    editDialog.scrollTop = 0;
+    fitEditorViewport();
+    editFields.scrollTop = 0;
   }
 
   // 事件綁定
@@ -1376,10 +1448,12 @@
       const room = mode === "slide" ? 8 - state.draftSlides.length : 1;
       if (room < 1) { setEditError("最多可加入 8 張介紹圖，請先移除不需要的圖片。"); return; }
       edit.pending = true;
-      $("editErr").hidden = true;
+      clearEditError();
       setEditBusy(edit);
       try {
-        for (const f of files.slice(0, room)) {
+        const chosen = files.slice(0, room);
+        for (const [idx, f] of chosen.entries()) {
+          $("saveHint").textContent = "正在處理圖片 " + (idx + 1) + "／" + chosen.length + "，請稍候。";
           const src = await bounded(compressImage(f, mode), 30000, "處理圖片逾時，請改選較小的檔案。");
           if (state.edit !== edit || !editDialog.open) return;
           if (!isSafeImgSrc(src)) throw new Error("無法讀取圖片，請重新選取。");
@@ -1423,7 +1497,7 @@
     if (!CFG.apiUrl || !src.startsWith("data:")) return src;
     const earlier = edit.uploaded.get(slot);
     if (earlier?.src === src) return earlier.url;
-    $("btnSaveCard").textContent = "上傳" + label + "…";
+    $("saveHint").textContent = "正在上傳" + label + "，請稍候。";
     const url = await uploadImageToCloud(edit.no, slot, src);
     edit.uploaded.set(slot, {src, url});
     return url;
@@ -1433,23 +1507,21 @@
   function readDraft(edit) {
     const no = normMemberNo($("fMemberNo").value);
     const member = findRosterMember(no);
-    if (!no || no !== edit.no || !edit.name) throw new Error("請先選擇你的分會編號與姓名。");
+    if (!no || no !== edit.no || !edit.name) fieldError("fMemberNo", "請先選擇你的分會編號與姓名。");
     if ((!member && (!edit.locked || state.rosterReady)) || (member && member.name !== edit.name) ||
         (edit.memberId && edit.memberId !== member?.memberId)) {
       throw new Error("名冊已更新，請重新確認分會編號與姓名。");
     }
     const custom = state.draftMode === "custom";
-    if (!custom && !state.draftChains.length) throw new Error("請至少勾選一條產業鏈。");
+    if (!custom && !state.draftChains.length) fieldError("fChainA", "請至少勾選一條產業鏈。");
     const chainCodes = custom ? FLEX.chainCodes(edit.base, LIB) : state.draftChains.slice();
-    if (custom && !state.draftCover) throw new Error("請先選取第 1 張封面。");
+    if (custom && !state.draftCover) fieldError("btnPickCover", "請先選取第 1 張封面。");
     if (custom && state.draftSlides.length > 8) throw new Error("介紹圖以 8 張為限，請移除多餘的圖片。");
     const lineUrl = $("fLineUrl").value.trim();
-    if (lineUrl && !FLEX.normalizeLineUrl(lineUrl)) throw new Error("請填寫有效的 LINE 加好友連結或 LINE ID。");
+    if (lineUrl && !FLEX.normalizeLineUrl(lineUrl)) fieldError("fLineUrl", "請填寫有效的 LINE 加好友連結或 LINE ID。");
     const bookingUrl = custom ? $("fBookingUrl").value.trim() : FLEX.safeHttpsUrl(edit.base.bookingUrl, "");
     if (custom && bookingUrl && !FLEX.safeHttpsUrl(bookingUrl, "")) {
-      const details = $("fBookingUrl").closest("details");
-      if (details) details.open = true;
-      throw new Error("預約連結請填入完整的 https:// 網址。");
+      fieldError("fBookingUrl", "預約網址請以 https:// 開頭，或將這欄留空。");
     }
     const base = edit.base.custom || {};
     return {
@@ -1478,8 +1550,9 @@
     e.preventDefault();
     const edit = state.edit;
     if (!edit || !editDialog.open || edit.saving || edit.pending) return;
-    $("editErr").hidden = true;
+    clearEditError();
     try {
+      validateEditFields();
       const next = readDraft(edit);
       edit.saving = true;
       setEditBusy(edit);
@@ -1501,7 +1574,7 @@
         throw new Error("名冊已更新，請重新確認分會編號與姓名。");
       }
       if (cloud) {
-        $("btnSaveCard").textContent = "寫入分會名片總表…";
+        $("saveHint").textContent = "正在同步到分會名片後台，請稍候。";
         await saveToCloud(next);
       }
       if (state.edit !== edit || !editDialog.open) return;
@@ -1517,7 +1590,7 @@
         : next.mode === "template" && next.chainCodes.length > 1
           ? "已儲存，請用新版名片連結分享完整的產業鏈。" : "已儲存並同步到分會名片後台。");
     } catch (err) {
-      if (state.edit === edit) setEditError(readableFailure(err));
+      if (state.edit === edit) setEditError(readableFailure(err), err?.fieldId);
     } finally {
       if (state.edit === edit) {
         edit.saving = false;
