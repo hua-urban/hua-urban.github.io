@@ -33,6 +33,7 @@
     draftTheme: "A",
     draftPhoto: "",
     draftCover: "",
+    draftEndCover: "",
     draftSlides: [], // [{ url, pendingDataUrl? }]
     activePromptKey: "p1",
     promptSourceMode: "form", // "form" | "bizcard"
@@ -213,61 +214,86 @@
       nodes.push(card);
     });
 
-    // 最後一張：固定「想約喝杯咖啡認識我？」結尾卡
+    // 最後一張：若有上傳自己的末頁圖卡，直接滿版顯示該圖卡並於下方接上按鈕；未上傳則顯示系統預設喝咖啡卡
     const endCard = el("article", "card");
-    endCard.setAttribute("aria-label", "想約喝杯咖啡認識我");
-    const top = el("div", "coffee-card-top");
-    top.append(
-      el("span", "coffee-eyebrow", "BNI 華都更分會"),
-      el("h2", null, custom.coffeeHeadline || "想約喝杯咖啡認識我？"),
-      el("p", null, custom.coffeeNote || "有興趣聊聊合作，隨時約我喝杯咖啡。")
-    );
-
-    const content = el("div", "content");
-    const pbox = el("div", "coffee-profile-box");
-    pbox.append(
-      el("strong", null, (profile.name || "華都更夥伴") + (profile.memberNo ? "（NO." + profile.memberNo + "）" : "")),
-      el("span", null, (profile.company || "BNI 華都更分會") + "｜" + (profile.profession || ""))
-    );
-    if (profile.specialty) pbox.append(el("span", null, "專長服務：" + profile.specialty));
-    if (profile.phone) pbox.append(el("span", null, "手機：" + profile.phone));
-    if (profile.email) pbox.append(el("span", null, "Email：" + profile.email));
-    content.append(pbox);
-
+    endCard.setAttribute("aria-label", "預約與聯絡");
+    const endCoverSrc = isSafeImgSrc(custom.endCoverUrl) ? custom.endCoverUrl : "";
     const bookingHref = FLEX.safeHttpsUrl(profile.bookingUrl, "");
     const lineHref = FLEX.normalizeLineUrl(profile.lineUrl);
     const telHref = FLEX.safeTelUrl(profile.phone);
-    if (bookingHref) {
-      const aBook = el("a", "action reserve", "線上挑時間約喝咖啡");
-      aBook.href = bookingHref;
-      aBook.target = "_blank";
-      aBook.rel = "noopener noreferrer";
-      content.append(aBook);
-    } else if (lineHref) {
-      const aCoffeeLine = el("a", "action reserve", "加 LINE 約喝杯咖啡");
-      aCoffeeLine.href = lineHref;
-      aCoffeeLine.target = "_blank";
-      aCoffeeLine.rel = "noopener noreferrer";
-      content.append(aCoffeeLine);
-    } else if (telHref) {
-      const aCoffeeTel = el("a", "action reserve", "打電話約喝杯咖啡");
-      aCoffeeTel.href = telHref;
-      content.append(aCoffeeTel);
+
+    if (endCoverSrc) {
+      const mediaEnd = el("div", "custom-media-wrap");
+      const imgEnd = el("img", "custom-media-img");
+      imgEnd.src = endCoverSrc;
+      imgEnd.alt = (profile.name || "夥伴") + "末頁邀請卡";
+      mediaEnd.append(imgEnd);
+
+      const endActions = el("div", "end-img-actions");
+      const aGuest = el("a", "action reserve", "預約華都更線上例會");
+      aGuest.href = CFG.guestUrl;
+      aGuest.target = "_blank";
+      aGuest.rel = "noopener noreferrer";
+      endActions.append(aGuest);
+      if (bookingHref) {
+        const aBook = el("a", "action site", "線上挑時間約喝咖啡");
+        aBook.href = bookingHref;
+        aBook.target = "_blank";
+        aBook.rel = "noopener noreferrer";
+        endActions.append(aBook);
+      }
+      endCard.append(mediaEnd, endActions, buildFooter(total - 1, total, profile, true));
+    } else {
+      const top = el("div", "coffee-card-top");
+      top.append(
+        el("span", "coffee-eyebrow", "BNI 華都更分會"),
+        el("h2", null, custom.coffeeHeadline || "想約喝杯咖啡認識我？"),
+        el("p", null, custom.coffeeNote || "有興趣聊聊合作，隨時約我喝杯咖啡。")
+      );
+
+      const content = el("div", "content");
+      const pbox = el("div", "coffee-profile-box");
+      pbox.append(
+        el("strong", null, (profile.name || "華都更夥伴") + (profile.memberNo ? "（NO." + profile.memberNo + "）" : "")),
+        el("span", null, (profile.company || "BNI 華都更分會") + "｜" + (profile.profession || ""))
+      );
+      if (profile.specialty) pbox.append(el("span", null, "專長服務：" + profile.specialty));
+      if (profile.phone) pbox.append(el("span", null, "手機：" + profile.phone));
+      if (profile.email) pbox.append(el("span", null, "Email：" + profile.email));
+      content.append(pbox);
+
+      if (bookingHref) {
+        const aBook = el("a", "action reserve", "線上挑時間約喝咖啡");
+        aBook.href = bookingHref;
+        aBook.target = "_blank";
+        aBook.rel = "noopener noreferrer";
+        content.append(aBook);
+      } else if (lineHref) {
+        const aCoffeeLine = el("a", "action reserve", "加 LINE 約喝杯咖啡");
+        aCoffeeLine.href = lineHref;
+        aCoffeeLine.target = "_blank";
+        aCoffeeLine.rel = "noopener noreferrer";
+        content.append(aCoffeeLine);
+      } else if (telHref) {
+        const aCoffeeTel = el("a", "action reserve", "打電話約喝杯咖啡");
+        aCoffeeTel.href = telHref;
+        content.append(aCoffeeTel);
+      }
+
+      const meet = el("div", "coffee-meet-box");
+      meet.append(
+        document.createTextNode("每週三 "),
+        el("strong", null, CFG.meetingTime),
+        document.createTextNode(" 線上例會（" + CFG.socialTime + " 交流），報名表邀請人請填「" + (profile.name || "我") + "」。")
+      );
+      const aGuest = el("a", "action site", "預約華都更線上例會");
+      aGuest.href = CFG.guestUrl;
+      aGuest.target = "_blank";
+      aGuest.rel = "noopener noreferrer";
+      content.append(meet, aGuest);
+
+      endCard.append(top, content, buildFooter(total - 1, total, profile, true));
     }
-
-    const meet = el("div", "coffee-meet-box");
-    meet.append(
-      document.createTextNode("每週三 "),
-      el("strong", null, CFG.meetingTime),
-      document.createTextNode(" 線上例會（" + CFG.socialTime + " 交流），報名表邀請人請填「" + (profile.name || "我") + "」。")
-    );
-    const aGuest = el("a", "action site", "預約華都更線上例會");
-    aGuest.href = CFG.guestUrl;
-    aGuest.target = "_blank";
-    aGuest.rel = "noopener noreferrer";
-    content.append(meet, aGuest);
-
-    endCard.append(top, content, buildFooter(total - 1, total, profile, true));
     nodes.push(endCard);
 
     rail.replaceChildren(...nodes);
@@ -762,6 +788,16 @@
     else img.removeAttribute("src");
   }
 
+  function renderCustomEndCoverPreview() {
+    const img = $("customEndCoverPreview");
+    if (!img) return;
+    const has = Boolean(state.draftEndCover);
+    img.hidden = !has;
+    $("btnClearEndCover").hidden = !has;
+    if (has) img.src = state.draftEndCover;
+    else img.removeAttribute("src");
+  }
+
   function renderCustomSlidesList() {
     const box = $("customSlidesList");
     box.replaceChildren();
@@ -858,10 +894,12 @@
 
     state.draftPhoto = p.photo || "";
     state.draftCover = custom.coverUrl || "";
+    state.draftEndCover = custom.endCoverUrl || "";
     state.draftSlides = Array.isArray(custom.slides) ? custom.slides.slice() : [];
     setThemeButtons(p.theme || "A");
     refreshPhotoPreview();
     renderCustomCoverPreview();
+    renderCustomEndCoverPreview();
     renderCustomSlidesList();
     setDraftMode(forceMode || p.mode || "template");
     editDialog.showModal();
@@ -985,6 +1023,21 @@
   };
   $("btnClearCover").onclick = () => { state.draftCover = ""; renderCustomCoverPreview(); };
 
+  // 自己設計模式：選填自訂末頁圖卡
+  $("btnPickEndCover").onclick = () => $("endCoverInput").click();
+  $("endCoverInput").onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      tell("正在調整末頁圖卡…");
+      state.draftEndCover = await compressImage(f, "cover");
+      renderCustomEndCoverPreview();
+      tell("末頁圖卡已就緒。");
+    } catch (err) { $("editErr").textContent = err.message; $("editErr").hidden = false; }
+  };
+  $("btnClearEndCover").onclick = () => { state.draftEndCover = ""; renderCustomEndCoverPreview(); };
+
   // 自己設計模式：第 2～N 張自由加張
   $("btnAddSlides").onclick = () => $("slidesInput").click();
   $("slidesInput").onchange = async (e) => {
@@ -1044,6 +1097,7 @@
 
     try {
       let finalCover = state.draftCover;
+      let finalEndCover = state.draftEndCover;
       const finalSlides = [];
 
       if (state.draftMode === "custom") {
@@ -1058,6 +1112,10 @@
             s = await uploadImageToCloud(no, "slide-" + (i + 2), s);
           }
           finalSlides.push(s);
+        }
+        if (finalEndCover && finalEndCover.startsWith("data:image/")) {
+          btnSave.textContent = "上傳末頁圖卡…";
+          finalEndCover = await uploadImageToCloud(no, "end", finalEndCover);
         }
       }
 
@@ -1080,6 +1138,7 @@
           coverUrl: finalCover || "",
           coverOverlay: false,
           slides: finalSlides,
+          endCoverUrl: finalEndCover || "",
           coffeeHeadline: "想約喝杯咖啡認識我？",
           coffeeNote: $("fCoffeeNote").value.trim()
         }
@@ -1098,6 +1157,7 @@
       }
 
       state.draftCover = finalCover;
+      state.draftEndCover = finalEndCover;
       state.draftSlides = finalSlides;
       saveLocalProfile(nextProfile);
       state.isOwnerView = true;

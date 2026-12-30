@@ -206,6 +206,7 @@ window.HUA_CARD_DATA = Object.freeze({
           "https://lh3.googleusercontent.com/d/1ucfF3ReeB-5sf4tcD3vMpK8AxT7ZCWb8=w1080",
           "https://lh3.googleusercontent.com/d/1HXNeSGHkCo_m1eD9lF9dqGL4jOaBqp6M=w1080"
         ],
+        endCoverUrl: "https://lh3.googleusercontent.com/d/1JzFiwKjWSihej33JaxTR_nENisCFJtfM=w1080",
         coffeeHeadline: "想約喝杯咖啡認識我？",
         coffeeNote: ""
       }

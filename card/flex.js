@@ -123,79 +123,112 @@ window.HuaCardFlex = (() => {
       });
     });
 
-    // 最後一張：固定「想約喝杯咖啡認識我？」行動卡
-    const coffeeBtns = [];
-    if (bookingUrl) {
+    const endCoverHttps = safeHttpsUrl(custom.endCoverUrl, "");
+    if (endCoverHttps) {
+      const endBtns = [
+        { type: "button", style: "primary", color: accentColor, height: "sm", action: { type: "uri", label: "預約華都更線上例會", uri: guestUrl } }
+      ];
+      if (bookingUrl) {
+        endBtns.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "線上挑時間約喝咖啡", uri: bookingUrl } });
+      }
+      const contactRow = [];
+      if (lineUrl) contactRow.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "加 LINE", uri: lineUrl } });
+      if (telUrl) contactRow.push({ type: "button", style: "secondary", height: "sm", action: { type: "uri", label: "打電話", uri: telUrl } });
+      if (contactRow.length) endBtns.push({ type: "box", layout: "horizontal", spacing: "sm", contents: contactRow });
+
+      bubbles.push({
+        type: "bubble",
+        size: "mega",
+        hero: {
+          type: "image",
+          url: endCoverHttps,
+          size: "full",
+          aspectRatio: "2:3",
+          aspectMode: "cover",
+          action: { type: "uri", label: "打開完整名片", uri: shareUrl }
+        },
+        footer: {
+          type: "box",
+          layout: "vertical",
+          spacing: "sm",
+          contents: endBtns
+        }
+      });
+    } else {
+      // 預設最後一張：「想約喝杯咖啡認識我？」行動卡
+      const coffeeBtns = [];
+      if (bookingUrl) {
+        coffeeBtns.push({
+          type: "button",
+          style: "primary",
+          color: accentColor,
+          height: "sm",
+          action: { type: "uri", label: "線上挑時間約喝咖啡", uri: bookingUrl }
+        });
+      }
+      const rowBtns = [];
+      if (lineUrl) {
+        rowBtns.push({
+          type: "button",
+          style: bookingUrl ? "secondary" : "primary",
+          color: bookingUrl ? undefined : accentColor,
+          height: "sm",
+          action: { type: "uri", label: bookingUrl ? "加 LINE 聊聊" : "加 LINE 約喝杯咖啡", uri: lineUrl }
+        });
+      }
+      if (telUrl) {
+        rowBtns.push({
+          type: "button",
+          style: "secondary",
+          height: "sm",
+          action: { type: "uri", label: "打電話", uri: telUrl }
+        });
+      }
+      if (rowBtns.length) {
+        coffeeBtns.push({ type: "box", layout: "horizontal", spacing: "sm", contents: rowBtns });
+      }
       coffeeBtns.push({
         type: "button",
-        style: "primary",
-        color: accentColor,
+        style: "link",
         height: "sm",
-        action: { type: "uri", label: "線上挑時間約喝咖啡", uri: bookingUrl }
+        color: mainColor,
+        action: { type: "uri", label: "來華都更週三線上例會坐坐", uri: guestUrl }
       });
-    }
-    const rowBtns = [];
-    if (lineUrl) {
-      rowBtns.push({
-        type: "button",
-        style: bookingUrl ? "secondary" : "primary",
-        color: bookingUrl ? undefined : accentColor,
-        height: "sm",
-        action: { type: "uri", label: bookingUrl ? "加 LINE 聊聊" : "加 LINE 約喝杯咖啡", uri: lineUrl }
-      });
-    }
-    if (telUrl) {
-      rowBtns.push({
-        type: "button",
-        style: "secondary",
-        height: "sm",
-        action: { type: "uri", label: "打電話", uri: telUrl }
-      });
-    }
-    if (rowBtns.length) {
-      coffeeBtns.push({ type: "box", layout: "horizontal", spacing: "sm", contents: rowBtns });
-    }
-    coffeeBtns.push({
-      type: "button",
-      style: "link",
-      height: "sm",
-      color: mainColor,
-      action: { type: "uri", label: "來華都更週三線上例會坐坐", uri: guestUrl }
-    });
 
-    bubbles.push({
-      type: "bubble",
-      size: "mega",
-      body: {
-        type: "box",
-        layout: "vertical",
-        spacing: "md",
-        contents: [
-          { type: "text", text: "BNI 華都更分會", size: "xs", color: accentColor, weight: "bold" },
-          { type: "text", text: coffeeHeadline, size: "xl", weight: "bold", color: mainColor, wrap: true },
-          { type: "text", text: coffeeNote, size: "sm", color: "#4A524F", wrap: true },
-          {
-            type: "box",
-            layout: "vertical",
-            backgroundColor: "#F7F5F2",
-            cornerRadius: "md",
-            paddingAll: "md",
-            spacing: "xs",
-            contents: [
-              { type: "text", text: name + "｜" + profession, size: "sm", weight: "bold", color: mainColor, wrap: true },
-              { type: "text", text: company, size: "xs", color: "#555555", wrap: true },
-              { type: "text", text: "每週三 " + cfg.meetingTime + " 線上例會（邀請人請填「" + name + "」）", size: "xs", color: "#666666", wrap: true }
-            ]
-          }
-        ]
-      },
-      footer: {
-        type: "box",
-        layout: "vertical",
-        spacing: "sm",
-        contents: coffeeBtns
-      }
-    });
+      bubbles.push({
+        type: "bubble",
+        size: "mega",
+        body: {
+          type: "box",
+          layout: "vertical",
+          spacing: "md",
+          contents: [
+            { type: "text", text: "BNI 華都更分會", size: "xs", color: accentColor, weight: "bold" },
+            { type: "text", text: coffeeHeadline, size: "xl", weight: "bold", color: mainColor, wrap: true },
+            { type: "text", text: coffeeNote, size: "sm", color: "#4A524F", wrap: true },
+            {
+              type: "box",
+              layout: "vertical",
+              backgroundColor: "#F7F5F2",
+              cornerRadius: "md",
+              paddingAll: "md",
+              spacing: "xs",
+              contents: [
+                { type: "text", text: name + "｜" + profession, size: "sm", weight: "bold", color: mainColor, wrap: true },
+                { type: "text", text: company, size: "xs", color: "#555555", wrap: true },
+                { type: "text", text: "每週三 " + cfg.meetingTime + " 線上例會（邀請人請填「" + name + "」）", size: "xs", color: "#666666", wrap: true }
+              ]
+            }
+          ]
+        },
+        footer: {
+          type: "box",
+          layout: "vertical",
+          spacing: "sm",
+          contents: coffeeBtns
+        }
+      });
+    }
 
     const message = {
       type: "flex",

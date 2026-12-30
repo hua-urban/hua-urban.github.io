@@ -150,11 +150,19 @@
       </div>
 
       <div class="coffee-end-box">
-        <span class="coffee-pill">末頁固定</span>
-        <strong>☕ 想約喝杯咖啡認識我？</strong>
-        <small>自動帶入加 LINE、電話與華都更例會。</small>
+        <span class="coffee-pill">最後一張（末頁）</span>
+        <strong>預約例會與聯絡按鈕</strong>
+        <small>可上傳你自己的末頁圖卡延續風格，按鈕會自動接在圖片下方；未上傳則顯示預設「想約喝杯咖啡認識我？」卡片。</small>
+        <div class="cover-upload-box" style="margin-top:8px">
+          <img id="customEndCoverPreview" class="cover-thumb" alt="末頁圖卡預覽" hidden>
+          <div class="cover-upload-ctrl">
+            <button type="button" class="btn-sec" id="btnPickEndCover">上傳自己的末頁圖卡（選填）</button>
+            <button type="button" class="btn-sec" id="btnClearEndCover" hidden>改回系統預設末頁</button>
+            <input type="file" id="endCoverInput" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+        </div>
         <div class="field" style="margin-top:8px">
-          <label for="fCoffeeNote">邀約短句（選填）</label>
+          <label for="fCoffeeNote">未上傳末頁圖時的邀約短句（選填）</label>
           <input id="fCoffeeNote" maxlength="80" placeholder="有興趣聊聊合作，隨時約我喝杯咖啡。">
         </div>
         <details class="adv-opt">

@@ -754,6 +754,12 @@ body:has(dialog[open]) { overflow: hidden; }
   line-height: 1.55;
 }
 .coffee-meet-box strong { color: #C8102E; }
+.end-img-actions {
+  padding: 10px var(--side) 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
 
 @media (min-width: 1220px) {
   .CUSTOM section.rail {
