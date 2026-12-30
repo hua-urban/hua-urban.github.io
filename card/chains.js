@@ -185,18 +185,30 @@ window.HUA_CARD_DATA = Object.freeze({
       photo: ""
     },
     "007": {
+      mode: "custom",
       memberNo: "007",
       name: "張瓊安",
-      company: "窩的家集團",
+      company: "窩的家控股",
       profession: "仲介經紀人-新北市三重、蘆洲、新莊",
-      slogan: "老屋活化到資產配置，\n陪你把房子變成好資產",
-      phone: "",
-      email: "",
-      lineUrl: "",
+      slogan: "老屋活化到資產配置，\n陪你把老房子變成好資產",
+      phone: "0981615303",
+      email: "qiongan0208@gmail.com",
+      lineUrl: "qiong_an",
       chainCode: "E",
       specialty: "三重蘆洲新莊不動產買賣、包租代管評估",
       theme: "A",
-      photo: ""
+      photo: "",
+      bookingUrl: "",
+      custom: {
+        coverUrl: "https://lh3.googleusercontent.com/d/1fmutrcayI7mfud9HGdVqNF1N9xJEB3ZW=w1080",
+        coverOverlay: false,
+        slides: [
+          "https://lh3.googleusercontent.com/d/1ucfF3ReeB-5sf4tcD3vMpK8AxT7ZCWb8=w1080",
+          "https://lh3.googleusercontent.com/d/1HXNeSGHkCo_m1eD9lF9dqGL4jOaBqp6M=w1080"
+        ],
+        coffeeHeadline: "想約喝杯咖啡認識我？",
+        coffeeNote: ""
+      }
     }
   }
 });

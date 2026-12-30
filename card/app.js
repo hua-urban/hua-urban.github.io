@@ -188,7 +188,7 @@
 
     const nodes = [];
 
-    // 第 1 張：半身照／自製封面
+    // 第 1 張：半身照／自製封面（不疊字，保留純淨畫面）
     const coverCard = el("article", "card");
     coverCard.setAttribute("aria-label", "個人封面名片");
     const media1 = el("div", "custom-media-wrap");
@@ -197,20 +197,6 @@
     img1.src = coverSrc;
     img1.alt = (profile.name || "夥伴") + "封面照";
     media1.append(img1);
-
-    if (custom.coverOverlay !== false) {
-      const ov = el("div", "custom-cover-overlay");
-      ov.append(
-        el("span", "ov-eyebrow", "BNI 華都更分會"),
-        el("h1", null, profile.name || "華都更夥伴"),
-        el("span", "ov-comp", profile.company || "BNI 華都更分會"),
-        el("span", "ov-prof", profile.profession || "都市更新與房產協作")
-      );
-      if (profile.slogan) {
-        ov.append(el("span", "ov-slogan", profile.slogan.replace(/\r?\n/g, " ")));
-      }
-      media1.append(ov);
-    }
     coverCard.append(media1, buildFooter(0, total, profile, false));
     nodes.push(coverCard);
 
@@ -663,7 +649,7 @@
   function buildDefaultFromRoster(no) {
     const n = normMemberNo(no);
     const seed = LIB.seeds[n];
-    if (seed) return Object.assign({ mode: "template", bookingUrl: "", custom: { coverUrl: "", coverOverlay: true, slides: [], coffeeHeadline: "想約喝杯咖啡認識我？", coffeeNote: "" } }, seed);
+    if (seed) return Object.assign({ mode: "template", bookingUrl: "", custom: { coverUrl: "", coverOverlay: false, slides: [], coffeeHeadline: "想約喝杯咖啡認識我？", coffeeNote: "" } }, seed);
     const m = findRosterMember(n);
     if (!m) return null;
     return {
@@ -681,7 +667,7 @@
       specialty: "",
       theme: "A",
       photo: (state.lineUser && state.lineUser.pictureUrl) || "",
-      custom: { coverUrl: "", coverOverlay: true, slides: [], coffeeHeadline: "想約喝杯咖啡認識我？", coffeeNote: "" }
+      custom: { coverUrl: "", coverOverlay: false, slides: [], coffeeHeadline: "想約喝杯咖啡認識我？", coffeeNote: "" }
     };
   }
 
@@ -869,7 +855,6 @@
     $("fLineUrl").value = p.lineUrl || "";
     $("fBookingUrl").value = p.bookingUrl || "";
     $("fCoffeeNote").value = custom.coffeeNote || "";
-    $("fCoverOverlay").checked = custom.coverOverlay !== false;
 
     state.draftPhoto = p.photo || "";
     state.draftCover = custom.coverUrl || "";
@@ -1093,7 +1078,7 @@
         photo: state.draftPhoto,
         custom: {
           coverUrl: finalCover || "",
-          coverOverlay: $("fCoverOverlay").checked,
+          coverOverlay: false,
           slides: finalSlides,
           coffeeHeadline: "想約喝杯咖啡認識我？",
           coffeeNote: $("fCoffeeNote").value.trim()
@@ -1236,13 +1221,24 @@
   $("btnClaimCustom").onclick = () => startClaim("custom");
   $("btnClaimTemplate").onclick = () => startClaim("template");
 
-  $("btnPreviewDemo").onclick = () => {
+  async function previewDemoCard(no, labelText) {
     onboarding.hidden = true;
     $("deck").hidden = false;
     state.isOwnerView = true;
-    renderDeck(Object.assign({ mode: "template" }, LIB.seeds["003"]));
-    tell("目前顯示 003 劉羿岑示範名片，點右上角「編輯名片」可切換成你自己。");
-  };
+    let card = null;
+    if (CFG.apiUrl) {
+      try {
+        const res = await apiGet({ id: no });
+        if (res && res.ok && res.card) card = res.card;
+      } catch (_) {}
+    }
+    if (!card) card = Object.assign({ mode: "template" }, LIB.seeds[no] || LIB.seeds["003"]);
+    renderDeck(card);
+    tell("目前顯示 " + labelText + "，點右上角「編輯名片」可建立自己的。");
+  }
+
+  $("btnPreviewDemo003").onclick = () => previewDemoCard("003", "003 劉羿岑（預設模板示範）");
+  $("btnPreviewDemo007").onclick = () => previewDemoCard("007", "007 張瓊安（自己設計示範）");
 
   async function boot() {
     const qs = new URLSearchParams(window.location.search);

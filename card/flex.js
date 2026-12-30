@@ -69,20 +69,7 @@ window.HuaCardFlex = (() => {
 
     const bubbles = [];
 
-    // 第 1 張：半身照／自製封面
-    const coverBody = custom.coverOverlay === false
-      ? undefined
-      : {
-          type: "box",
-          layout: "vertical",
-          spacing: "xs",
-          contents: [
-            { type: "text", text: name, size: "xl", weight: "bold", color: mainColor, wrap: true },
-            { type: "text", text: company + "｜" + profession, size: "xs", color: "#555555", wrap: true },
-            ...(slogan ? [{ type: "text", text: slogan.replace(/\n+/g, " "), size: "sm", color: accentColor, weight: "bold", wrap: true, margin: "xs" }] : [])
-          ]
-        };
-
+    // 第 1 張：半身照／自製封面（不疊字，滿版呈現）
     const coverBubble = {
       type: "bubble",
       size: "mega",
@@ -94,7 +81,6 @@ window.HuaCardFlex = (() => {
         aspectMode: "cover",
         action: { type: "uri", label: "打開完整名片", uri: shareUrl }
       },
-      ...(coverBody ? { body: coverBody } : {}),
       footer: {
         type: "box",
         layout: "horizontal",
