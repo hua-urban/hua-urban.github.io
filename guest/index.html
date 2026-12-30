@@ -103,6 +103,7 @@ a{text-decoration:none;color:inherit}
 .topic-cards[hidden]{display:none}
 @media(min-width:620px){.topic-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .topic-cards-single{grid-template-columns:1fr}
+#topicCardsDual img{object-fit:contain;aspect-ratio:auto}
 #bodCards{max-width:480px;margin:0 auto}
 #bodCards img{width:100%;max-height:none;aspect-ratio:9/16;object-fit:contain}
 .topic-card-btn{display:block;width:100%;padding:0;border:none;background:none;cursor:pointer;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .18s ease}
@@ -389,6 +390,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
       })
       .then(function (manifest) {
         // After BOD, wait for a newer weekly issue instead of showing an old poster.
+        if (issueStage !== stage) return;
         if (stage === 1 && (!manifest || manifest.meetingDate !== '2027-01-06' || manifest.cards?.length !== 2)) return;
         if (stage === 2) return;
         if (stage === 3 && (!manifest || !manifest.meetingDate || manifest.meetingDate <= '2027-01-13')) {
@@ -418,7 +420,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwX7BsF7OWcfP2DA5byYQ5C
       })
       .catch(function () {
         /* Never combine fixed-name images when a manifest or card is unavailable. */
-        topicSec.hidden = true;
+        if (stage === 3 && issueStage === stage) topicSec.hidden = true;
       });
   }
 
