@@ -115,30 +115,11 @@
       <input id="fSpecialty" name="specialty" required maxlength="60" placeholder="例：老屋翻修評估、包租代管、買賣整合">
     </div>
 
-    <!-- ── 模式 1：我希望自己設計（Prompt 複製＋自訂多張圖卡＋固定喝咖啡結尾） ── -->
+    <!-- ── 模式 1：我希望自己設計（直接上傳圖卡＋末頁固定喝咖啡；生圖指令收為選用折疊） ── -->
     <div id="customSection" class="section-box" hidden>
       <div class="sec-head">
-        <h3>一、複製 AI 生圖指令</h3>
-        <small>貼給 ChatGPT、Gemini 或 Canva 生圖，存檔後到下方上傳。</small>
-      </div>
-      <div class="prompt-src-switch" id="promptSrcSwitch" role="group" aria-label="生圖指令資料來源">
-        <button type="button" class="ps-btn" data-src="form" aria-pressed="true">照上方填寫</button>
-        <button type="button" class="ps-btn" data-src="bizcard" aria-pressed="false">📎 拍紙本名片（免打字）</button>
-      </div>
-      <div id="bizcardGuide" class="bizcard-guide" hidden>
-        把<strong>紙本名片照片</strong>傳給 ChatGPT／Gemini（封面可加半身照），貼上下方指令即可生圖。
-      </div>
-      <div class="field">
-        <label for="fPromptStyle">視覺風格（自動依專業配對，也可自選）</label>
-        <select id="fPromptStyle"></select>
-      </div>
-      <div class="prompt-tabs" id="promptTabs"></div>
-      <p id="promptTip" class="prompt-tip"></p>
-      <textarea id="promptBox" class="prompt-box" rows="7" readonly></textarea>
-      <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">複製指令</button>
-
-      <div class="sec-head" style="margin-top:14px">
-        <h3>二、上傳圖片</h3>
+        <h3>上傳你的名片圖片</h3>
+        <small>第 1 張為封面，第 2 張起想放幾張就傳幾張。</small>
       </div>
 
       <div class="field">
@@ -182,6 +163,27 @@
           </div>
         </details>
       </div>
+
+      <details class="prompt-fold" id="promptFold">
+        <summary>💡 需要生圖靈感？點開複製 AI 指令（選用）</summary>
+        <div class="prompt-fold-body">
+          <div class="prompt-src-switch" id="promptSrcSwitch" role="group" aria-label="生圖指令資料來源">
+            <button type="button" class="ps-btn" data-src="form" aria-pressed="true">照上方填寫</button>
+            <button type="button" class="ps-btn" data-src="bizcard" aria-pressed="false">📎 拍紙本名片（免打字）</button>
+          </div>
+          <div id="bizcardGuide" class="bizcard-guide" hidden>
+            把<strong>紙本名片照片</strong>傳給 ChatGPT／Gemini（封面可加半身照），貼上下方指令即可生圖。
+          </div>
+          <div class="field">
+            <label for="fPromptStyle">視覺風格（自動依專業配對，也可自選）</label>
+            <select id="fPromptStyle"></select>
+          </div>
+          <div class="prompt-tabs" id="promptTabs"></div>
+          <p id="promptTip" class="prompt-tip"></p>
+          <textarea id="promptBox" class="prompt-box" rows="7" readonly></textarea>
+          <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">複製指令</button>
+        </div>
+      </details>
     </div>
 
     <!-- ── 模式 2：我不想設計，給我三款預設模板 ── -->

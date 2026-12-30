@@ -1,4 +1,4 @@
-// 自己設計模式：依專業別自動配對不同色系與構圖（支援 9 種風格自由切換，避免全分會撞衫）
+// 自己設計模式：依專業別自動配對不同色系與構圖，並帶入華都更完整產業鏈四步敘述
 window.HuaCardPrompts = (() => {
   "use strict";
 
@@ -139,14 +139,31 @@ window.HuaCardPrompts = (() => {
     };
   }
 
+  function formatChainBlock(info) {
+    const ch = info.chain || null;
+    const fullName = val((ch && ch.fullName) || info.chainName, "房產金融Ｘ品牌經營鏈");
+    const lead = val(ch && ch.lead, "案子從頭到尾的關鍵環節，都有同組跨業夥伴接力協助。");
+    const steps = (ch && Array.isArray(ch.steps) && ch.steps.length)
+      ? ch.steps.map((s) => "  • 【" + s[0] + "】" + s[1]).join("\n")
+      : "  • 串聯上下游專業夥伴，一站式對接解決關鍵卡點";
+    const tail = val(ch && ch.tail, "跨業合作，把案子一次做到位。").replace(/\r?\n+/g, "");
+    return [
+      "- 區標：我的產業鏈｜" + fullName,
+      "- 導語：" + lead,
+      "- 四步接力（請用清楚橫線條列，開頭單字放大加粗）：",
+      steps,
+      "- 結尾金句：" + tail
+    ].join("\n");
+  }
+
   function buildFromForm(info, styleChoice) {
     const name = val(info.name, "你的姓名");
     const company = val(info.company, "你的公司或品牌");
     const profession = val(info.profession, "你的專業別");
     const slogan = val(info.slogan, "一句話說明你的服務").replace(/\r?\n+/g, " ");
     const specialty = val(info.specialty, "主要服務項目");
-    const chainName = val(info.chainName, "BNI 華都更分會");
     const st = resolveStyle(info, styleChoice);
+    const chainBlock = formatChainBlock(info);
 
     const p1 = [
       "請幫我設計一張直式 2:3（1040×1560）電子名片【第 1 張：封面】。",
@@ -165,40 +182,44 @@ window.HuaCardPrompts = (() => {
     ].join("\n");
 
     const p2 = [
-      "延續第 1 張的「" + st.name + "」配色與字體，設計直式 2:3（1040×1560）電子名片【第 2 張：服務介紹】。",
+      "延續第 1 張「" + st.name + "」的配色與字體，設計直式 2:3（1040×1560）電子名片【第 2 張：服務項目與我的產業鏈】。",
       "",
-      "排版要求：",
-      "- 給手機滑動看，大字清楚，分成 3 塊、留白足夠，不要塞滿小字。",
-      "- 全部用繁體中文。",
+      "版面份量要求（重要）：",
+      "- 整張版面要充實平衡、像專業簡報頁（文字區塊與留白約 6:4），絕不要空蕩蕩只印三四行字！",
+      "- 上下分成兩大清晰區塊，加上細分隔線、編號標籤與色條點綴；全部使用繁體中文。",
       "",
-      "放上文字：",
-      "- 頂部：" + name + "｜" + profession,
-      "- 主標：我可以幫你處理什麼？",
-      "- 服務項目：" + specialty,
-      "- 產業鏈：" + chainName,
-      "- 結語：身邊有需要的人，歡迎找我聊聊。"
+      "【上半區：個人三大具體服務】",
+      "- 頂部小標：" + name + "｜" + profession,
+      "- 主標題：我可以幫你處理什麼？",
+      "- 請依我的專業別「" + profession + "」與主要服務「" + specialty + "」，自動拆解並寫出 3 個具體的服務項目，用 01 / 02 / 03 編號排開（每項都要有「4～8 字粗體小標」＋「12～20 字說明能解決什麼實際問題」，不要只照抄一行字！）。",
+      "",
+      "【下半區：我的華都更產業鏈實力】",
+      chainBlock,
+      "- 底部醒目色條：找我處理：" + specialty
     ].join("\n");
 
     const p3 = [
-      "延續前兩張「" + st.name + "」風格，設計直式 2:3（1040×1560）電子名片【第 3 張：案例與合作】。",
+      "延續前兩張「" + st.name + "」風格，設計直式 2:3（1040×1560）電子名片【第 3 張：理想引薦與分會例會】。",
       "",
-      "排版要求：",
-      "- 乾淨有條理，手機一屏看完；若我有附作品照請直接融入，不要加花邊。",
-      "- 全部用繁體中文。",
+      "版面份量要求：",
+      "- 上下兩區飽滿平衡（不要大片留白只放幾行字）；若我有附實景作品照請自然融入版面。全部用繁體中文。",
       "",
-      "放上文字：",
-      "- 頂部：" + company,
-      "- 主標：我正在找這樣的合作夥伴",
-      "- 強項：" + specialty,
-      "- 標語：" + slogan
+      "【上半區：3 種最適合介紹給我的對象】",
+      "- 頂部小標：" + company + "｜" + name,
+      "- 主標題：身邊有這 3 種朋友，歡迎介紹給我",
+      "- 請依我的專業「" + profession + "」與服務「" + specialty + "」，具體寫出 3 個真實的客戶或合作情境，編號 01 / 02 / 03（每項含「6～10 字情境小標」＋「14～22 字具體描述」）。",
+      "",
+      "【下半區：認識我們的跨業團隊】",
+      "- 資訊框標題：BNI 華都更分會｜50 多位跨業夥伴・五條不動產產業鏈",
+      "- 內容：每週三 07:00–09:00 線上例會（06:30 商務交流），報名表邀請人請填「" + name + "」。"
     ].join("\n");
 
     return {
       style: st,
       items: [
         { key: "p1", label: "第 1 張｜封面", tip: "附上半身照一起貼給 ChatGPT 或 Gemini。", text: p1 },
-        { key: "p2", label: "第 2 張｜服務", tip: "在同個對話貼上，會延續第 1 張風格。", text: p2 },
-        { key: "p3", label: "第 3 張｜案例", tip: "想加幾張就生幾張，存好圖在下方上傳。", text: p3 }
+        { key: "p2", label: "第 2 張｜服務與產業鏈", tip: "已帶入完整產業鏈四步敘述，同個對話貼上即可。", text: p2 },
+        { key: "p3", label: "第 3 張｜理想引薦", tip: "想加幾張就生幾張，存好圖在下方上傳。", text: p3 }
       ]
     };
   }
@@ -206,8 +227,8 @@ window.HuaCardPrompts = (() => {
   function buildFromBizCard(info, styleChoice) {
     const name = val(info.name, "");
     const profession = val(info.profession, "");
-    const chainName = val(info.chainName, "BNI 華都更分會");
     const st = resolveStyle(info, styleChoice);
+    const chainBlock = formatChainBlock(info);
     const useCardColor = !styleChoice || styleChoice === "auto";
     const styleLine = useCardColor
       ? "- 優先延續我紙本名片原本的品牌色；若原名片底色太單調，改用「" + st.name + "」：" + st.paletteLine
@@ -229,29 +250,34 @@ window.HuaCardPrompts = (() => {
     ].join("\n");
 
     const p2 = [
-      "照剛剛上傳的【紙本名片照片】，延續第 1 張風格，設計直式 2:3（1040×1560）【第 2 張：專業服務】。",
+      "照剛剛上傳的【紙本名片照片】，延續第 1 張風格，設計直式 2:3（1040×1560）【第 2 張：專業服務與我的產業鏈】。",
       "",
-      "要求：",
-      "- 從紙本名片整理出 3 項最清楚的服務重點，大字條列，5 秒看懂。",
-      "- 頂部標示我的姓名與專業別，底部加註「" + chainName + "」。",
-      "- 繁體中文，分 3 塊、留白足夠，不要塞滿小字。"
+      "版面份量要求（重要）：",
+      "- 版面要充實平衡（文字與留白約 6:4），上下分成兩大清晰區塊，絕不要空蕩蕩只印三四行字！全部用繁體中文。",
+      "",
+      "【上半區：個人三大具體服務】",
+      "- 主標題：我可以幫你處理什麼？",
+      "- 請從我的紙本名片上提煉並展開 3 個具體服務項目，用 01 / 02 / 03 編號排開（每項都要有「4～8 字粗體小標」＋「12～20 字說明幫客戶解決什麼問題」）。",
+      "",
+      "【下半區：我的華都更產業鏈實力】",
+      chainBlock
     ].join("\n");
 
     const p3 = [
-      "延續前兩張風格，照【紙本名片照片】的專業領域，設計直式 2:3（1040×1560）【第 3 張：理想引薦】。",
+      "延續前兩張風格，照【紙本名片照片】的專業領域，設計直式 2:3（1040×1560）【第 3 張：理想引薦與分會例會】。",
       "",
       "要求：",
-      "- 主標：我正在找這樣的合作夥伴",
-      "- 列出 3 種最適合介紹給我的客戶或合作對象。",
-      "- 若我有附作品照請直接融入；繁體中文，手機一屏看完。"
+      "- 上下兩區飽滿平衡（若我有附作品照請自然融入）；全部用繁體中文。",
+      "- 上半區主標：身邊有這 3 種朋友，歡迎介紹給我 → 依名片業務寫出 3 個真實的客戶或合作情境，編號 01 / 02 / 03（每項含小標＋14～22 字說明）。",
+      "- 下半區資訊框：BNI 華都更分會｜50 多位跨業夥伴・每週三 07:00–09:00 線上例會（06:30 交流）" + (name ? "，邀請人請填「" + name + "」。" : "。")
     ].join("\n");
 
     return {
       style: st,
       items: [
         { key: "p1", label: "第 1 張｜封面", tip: "先傳紙本名片照（可加半身照），再貼這段。", text: p1 },
-        { key: "p2", label: "第 2 張｜服務", tip: "同個對話貼上，AI 會照名片整理 3 項服務。", text: p2 },
-        { key: "p3", label: "第 3 張｜引薦", tip: "同個對話貼上，可加傳作品照。", text: p3 }
+        { key: "p2", label: "第 2 張｜服務與產業鏈", tip: "已帶入完整產業鏈四步敘述，同個對話貼上即可。", text: p2 },
+        { key: "p3", label: "第 3 張｜理想引薦", tip: "同個對話貼上，可加傳作品照。", text: p3 }
       ]
     };
   }

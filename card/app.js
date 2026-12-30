@@ -699,7 +699,8 @@
       slogan: $("fSlogan").value,
       specialty: $("fSpecialty").value,
       chainCode: $("fChainCode").value,
-      chainName: chain.fullName
+      chainName: chain.fullName,
+      chain: chain
     }, state.promptSourceMode, state.promptStyleChoice);
     const items = res.items;
     const st = res.style;
