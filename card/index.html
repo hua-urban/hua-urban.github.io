@@ -37,28 +37,28 @@
 
 <div id="onboarding" class="onboarding" hidden>
   <div class="onb-card">
-    <span class="onb-eyebrow">BNI 華都更分會・夥伴專屬</span>
-    <h1>建立我的華都更電子名片</h1>
-    <p>先選你的分會編號，再挑一種製作方式：想自己設計就複製專屬指令去 AI 生圖後上傳；不想設計就直接套用三款預設模板。</p>
+    <span class="onb-eyebrow">BNI 華都更分會</span>
+    <h1>建立我的電子名片</h1>
+    <p>選好編號，挑一種方式開始。</p>
     <div class="field">
-      <label for="onbMemberSelect">選擇你的分會編號與姓名</label>
+      <label for="onbMemberSelect">分會編號與姓名</label>
       <select id="onbMemberSelect">
-        <option value="">正在讀取分會名冊…</option>
+        <option value="">讀取名冊中…</option>
       </select>
     </div>
     <div class="mode-cards">
       <button type="button" class="mode-card" id="btnClaimCustom">
-        <span class="mode-badge">客製風格</span>
+        <span class="mode-badge">客製</span>
         <strong>我希望自己設計</strong>
-        <small>一鍵複製專屬 Prompt 給 AI 生圖再上傳：第 1 張半身照、第 2 張起自由放幾張，最後一張固定「想約喝杯咖啡認識我？」</small>
+        <small>上傳自己做或 AI 生成的圖卡，末頁自動接上約喝咖啡。</small>
       </button>
       <button type="button" class="mode-card" id="btnClaimTemplate">
-        <span class="mode-badge alt">一分鐘完成</span>
+        <span class="mode-badge alt">最快</span>
         <strong>我不想設計，給我模板</strong>
-        <small>直接提供三款預設風格（街角日光／建築之間／紅色街廓），填入資料立刻產生四頁滑動名片。</small>
+        <small>三款現成版型，填完資料直接生成四頁名片。</small>
       </button>
     </div>
-    <button type="button" class="action site" id="btnPreviewDemo">先看示範名片（003 劉羿岑）</button>
+    <button type="button" class="action site" id="btnPreviewDemo">先看示範（003 劉羿岑）</button>
   </div>
 </div>
 
@@ -74,32 +74,32 @@
 
 <dialog id="editDialog" aria-labelledby="editDlgTitle">
   <div class="dlg-head">
-    <h2 id="editDlgTitle">編輯我的電子名片</h2>
+    <h2 id="editDlgTitle">編輯電子名片</h2>
     <button type="button" class="dlg-close" data-close aria-label="關閉">✕</button>
   </div>
   <form id="editForm" class="form-grid">
     <div class="field" id="memberSelectWrap">
-      <label for="fMemberNo">分會夥伴（自動帶入名冊基本資料）</label>
+      <label for="fMemberNo">分會夥伴</label>
       <select id="fMemberNo" name="memberNo" required></select>
     </div>
 
     <div class="field">
-      <label>選擇製作方式</label>
+      <label>製作方式</label>
       <div class="mode-switch" id="modeSwitch">
         <button type="button" class="ms-btn" data-mode="custom" aria-pressed="false">
-          <strong>我希望自己設計</strong>
-          <small>複製 Prompt 生圖上傳</small>
+          <strong>自己設計</strong>
+          <small>生圖後上傳</small>
         </button>
         <button type="button" class="ms-btn" data-mode="template" aria-pressed="true">
-          <strong>給我預設模板</strong>
-          <small>三款風格直接套用</small>
+          <strong>套用模板</strong>
+          <small>三款現成版型</small>
         </button>
       </div>
     </div>
 
     <!-- ── 區塊 A：基本資料（兩種模式共用） ── -->
     <div class="field">
-      <label for="fCompany">公司／品牌名稱</label>
+      <label for="fCompany">公司／品牌</label>
       <input id="fCompany" name="company" required maxlength="40" placeholder="例：窩的家集團">
     </div>
     <div class="field">
@@ -107,75 +107,74 @@
       <input id="fProfession" name="profession" required maxlength="40" placeholder="例：仲介經紀人-新北市三重、蘆洲、新莊">
     </div>
     <div class="field">
-      <label for="fSlogan">一句話主張（可換行）</label>
+      <label for="fSlogan">一句話介紹</label>
       <textarea id="fSlogan" name="slogan" rows="2" required maxlength="60" placeholder="例：幫房東把房子變成穩定現金流"></textarea>
     </div>
     <div class="field">
-      <label for="fSpecialty">提供的核心服務（也會自動帶入 AI 生圖 Prompt）</label>
+      <label for="fSpecialty">主要服務</label>
       <input id="fSpecialty" name="specialty" required maxlength="60" placeholder="例：老屋翻修評估、包租代管、買賣整合">
     </div>
 
     <!-- ── 模式 1：我希望自己設計（Prompt 複製＋自訂多張圖卡＋固定喝咖啡結尾） ── -->
     <div id="customSection" class="section-box" hidden>
       <div class="sec-head">
-        <h3>第一步：一鍵複製專屬 AI 生圖 Prompt</h3>
-        <small>複製下方專屬指令，貼到你習慣用的 ChatGPT、Gemini 或 Canva 生完圖後，在下面上傳即可。</small>
+        <h3>一、複製 AI 生圖指令</h3>
+        <small>貼給 ChatGPT、Gemini 或 Canva 生圖，存檔後到下方上傳。</small>
       </div>
       <div class="prompt-src-switch" id="promptSrcSwitch" role="group" aria-label="生圖指令資料來源">
-        <button type="button" class="ps-btn" data-src="form" aria-pressed="true">照上方填寫資料</button>
-        <button type="button" class="ps-btn" data-src="bizcard" aria-pressed="false">📎 拍紙本名片給 AI 讀（免打字）</button>
+        <button type="button" class="ps-btn" data-src="form" aria-pressed="true">照上方填寫</button>
+        <button type="button" class="ps-btn" data-src="bizcard" aria-pressed="false">📎 拍紙本名片（免打字）</button>
       </div>
       <div id="bizcardGuide" class="bizcard-guide" hidden>
-        <strong>免打字 3 步做法：</strong>① 在 ChatGPT／Gemini 傳上你的<strong>紙本名片照片</strong>（第 1 張可加傳半身照）→ ② 按下方複製這段指令貼上 → ③ 把 AI 生好的圖存下來，回到下面「第二步」上傳。
+        把<strong>紙本名片照片</strong>傳給 ChatGPT／Gemini（封面可加半身照），貼上下方指令即可生圖。
       </div>
       <div class="prompt-tabs" id="promptTabs"></div>
       <p id="promptTip" class="prompt-tip"></p>
       <textarea id="promptBox" class="prompt-box" rows="7" readonly></textarea>
-      <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">一鍵複製這段 Prompt</button>
+      <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">複製指令</button>
 
       <div class="sec-head" style="margin-top:14px">
-        <h3>第二步：上傳你的名片圖片</h3>
-        <small>自動縮成清晰直式圖存進分會雲端圖庫，LINE 分享零破圖。</small>
+        <h3>二、上傳圖片</h3>
       </div>
 
       <div class="field">
-        <label>第 1 張：個人半身照／自製封面（必填）</label>
+        <label>第 1 張：封面（必填）</label>
         <div class="cover-upload-box">
           <img id="customCoverPreview" class="cover-thumb" alt="第 1 張封面預覽" hidden>
           <div class="cover-upload-ctrl">
-            <button type="button" class="btn-sec" id="btnPickCover">上傳第 1 張半身照／封面</button>
+            <button type="button" class="btn-sec" id="btnPickCover">上傳封面</button>
             <button type="button" class="btn-sec" id="btnClearCover" hidden>移除</button>
             <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden>
             <label class="chk-line">
               <input type="checkbox" id="fCoverOverlay" checked>
-              <span>在封面底部自動壓上姓名與專業別（若已用 AI 生好含文字的完整封面請取消勾選）</span>
+              <span>封面底部自動壓姓名與專業（圖片已有字請取消）</span>
             </label>
           </div>
         </div>
       </div>
 
       <div class="field">
-        <label>第 2 張以後：專業服務／作品圖卡（想放幾張就傳幾張，最多 8 張）</label>
+        <label>第 2 張起：介紹圖卡（最多 8 張）</label>
         <div id="customSlidesList" class="slides-list"></div>
         <div class="photo-row" style="margin-top:6px">
-          <button type="button" class="btn-sec" id="btnAddSlides">＋ 上傳第 2 張以後的圖片（可多選）</button>
+          <button type="button" class="btn-sec" id="btnAddSlides">＋ 新增圖片（可多選）</button>
           <input type="file" id="slidesInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
         </div>
       </div>
 
       <div class="coffee-end-box">
-        <span class="coffee-pill">最後一張系統自動接上</span>
+        <span class="coffee-pill">末頁固定</span>
         <strong>☕ 想約喝杯咖啡認識我？</strong>
-        <small>這張結尾卡會自動帶入你的「加 LINE 約喝杯咖啡」、撥打電話與華都更線上例會按鈕。</small>
+        <small>自動帶入加 LINE、電話與華都更例會。</small>
         <div class="field" style="margin-top:8px">
-          <label for="fCoffeeNote">喝杯咖啡邀約短句（選填）</label>
-          <input id="fCoffeeNote" maxlength="80" placeholder="歡迎一對一聊聊，認識彼此的事業與合作機會。">
+          <label for="fCoffeeNote">邀約短句（選填）</label>
+          <input id="fCoffeeNote" maxlength="80" placeholder="有興趣聊聊合作，隨時約我喝杯咖啡。">
         </div>
         <details class="adv-opt">
-          <summary>我有線上行事曆預約網址（一般夥伴免填）</summary>
+          <summary>我有線上預約連結（選填）</summary>
           <div class="field" style="margin-top:8px">
-            <label for="fBookingUrl">線上預約連結（選填）</label>
-            <input id="fBookingUrl" type="url" maxlength="300" placeholder="例：https://你的預約連結">
+            <label for="fBookingUrl">預約網址</label>
+            <input id="fBookingUrl" type="url" maxlength="300" placeholder="https://">
           </div>
         </details>
       </div>
@@ -184,29 +183,29 @@
     <!-- ── 模式 2：我不想設計，給我三款預設模板 ── -->
     <div id="templateSection" class="section-box">
       <div class="field">
-        <label>三款預設風格（點選看真實差異）</label>
+        <label>選擇風格</label>
         <div class="theme-picker" id="themePicker">
           <button type="button" class="theme-opt" data-theme="A" aria-pressed="true">
             <img class="theme-thumb" src="assets/flex-a.jpg" alt="街角日光風格示意">
             <span class="theme-name">街角日光</span>
-            <span class="theme-sub">插畫置頂・暖白綠</span>
+            <span class="theme-sub">暖白綠</span>
           </button>
           <button type="button" class="theme-opt" data-theme="B" aria-pressed="false">
             <img class="theme-thumb" src="assets/flex-b.jpg" alt="建築之間風格示意">
             <span class="theme-name">建築之間</span>
-            <span class="theme-sub">姓名置頂・藍白線</span>
+            <span class="theme-sub">藍白線</span>
           </button>
           <button type="button" class="theme-opt" data-theme="C" aria-pressed="false">
             <img class="theme-thumb" src="assets/flex-c.jpg" alt="紅色街廓風格示意">
             <span class="theme-name">紅色街廓</span>
-            <span class="theme-sub">紅底白字・暖棕調</span>
+            <span class="theme-sub">紅底白字</span>
           </button>
         </div>
         <div id="livePreviewCard" class="live-preview lp-A" aria-label="目前風格即時預覽"></div>
       </div>
 
       <div class="field">
-        <label>個人頭像（選填）</label>
+        <label>個人照（選填）</label>
         <div class="photo-row">
           <img id="photoPreview" class="photo-thumb" alt="個人照預覽" hidden>
           <button type="button" class="btn-sec" id="btnPickPhoto">選取照片</button>
@@ -230,17 +229,17 @@
 
     <!-- ── 聯絡方式（兩種模式共用） ── -->
     <div class="field">
-      <label for="fPhone">手機號碼</label>
-      <input id="fPhone" name="phone" type="tel" maxlength="24" placeholder="例：0912-345-678">
+      <label for="fPhone">手機</label>
+      <input id="fPhone" name="phone" type="tel" maxlength="24" placeholder="0912-345-678">
     </div>
     <div class="field">
       <label for="fEmail">Email</label>
-      <input id="fEmail" name="email" type="email" maxlength="80" placeholder="例：name@company.com">
+      <input id="fEmail" name="email" type="email" maxlength="80" placeholder="name@company.com">
     </div>
     <div class="field">
-      <label for="fLineUrl">加 LINE 連結或 LINE ID</label>
-      <input id="fLineUrl" name="lineUrl" maxlength="200" placeholder="貼上 https://line.me/ti/p/... 或填 LINE ID">
-      <small>可在 LINE「主頁 → 加好友 → 行動條碼 → 複製連結」取得。</small>
+      <label for="fLineUrl">LINE 連結或 ID</label>
+      <input id="fLineUrl" name="lineUrl" maxlength="200" placeholder="https://line.me/ti/p/... 或填 LINE ID">
+      <small>LINE 主頁 → 加好友 → 行動條碼 → 複製連結</small>
     </div>
 
     <p id="editErr" class="err-box" role="alert" hidden></p>

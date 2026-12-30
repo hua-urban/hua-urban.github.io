@@ -231,9 +231,9 @@
     endCard.setAttribute("aria-label", "想約喝杯咖啡認識我");
     const top = el("div", "coffee-card-top");
     top.append(
-      el("span", "coffee-eyebrow", "BNI 華都更分會・商務交流"),
+      el("span", "coffee-eyebrow", "BNI 華都更分會"),
       el("h2", null, custom.coffeeHeadline || "想約喝杯咖啡認識我？"),
-      el("p", null, custom.coffeeNote || "歡迎一對一聊聊，認識彼此的事業與合作機會。")
+      el("p", null, custom.coffeeNote || "有興趣聊聊合作，隨時約我喝杯咖啡。")
     );
 
     const content = el("div", "content");
@@ -270,9 +270,9 @@
 
     const meet = el("div", "coffee-meet-box");
     meet.append(
-      document.createTextNode("也歡迎先來華都更線上例會坐坐：每週三 "),
+      document.createTextNode("每週三 "),
       el("strong", null, CFG.meetingTime),
-      document.createTextNode("（" + CFG.socialTime + " 商務交流），報名表邀請人請填「" + (profile.name || "我") + "」。")
+      document.createTextNode(" 線上例會（" + CFG.socialTime + " 交流），報名表邀請人請填「" + (profile.name || "我") + "」。")
     );
     const aGuest = el("a", "action site", "預約華都更線上例會");
     aGuest.href = CFG.guestUrl;
@@ -764,7 +764,7 @@
     const box = $("customSlidesList");
     box.replaceChildren();
     if (!state.draftSlides.length) {
-      box.append(el("p", "prompt-tip", "尚未上傳第 2 張以後的圖片（不傳也可以，會直接顯示封面＋喝咖啡結尾卡）。"));
+      box.append(el("p", "prompt-tip", "可略過，未上傳時僅顯示封面與末頁。"));
       return;
     }
     state.draftSlides.forEach((src, idx) => {
@@ -905,18 +905,18 @@
     const ok = await copyTextReliable(txt, box);
     if (ok) {
       btn.classList.add("copied");
-      btn.textContent = "✓ 已複製到剪貼簿！快去貼給 AI 生圖";
+      btn.textContent = "✓ 已複製";
       clearTimeout(copyBtnTimer);
       copyBtnTimer = setTimeout(() => {
         btn.classList.remove("copied");
-        btn.textContent = "一鍵複製這段 Prompt";
+        btn.textContent = "複製指令";
       }, 2600);
-      tell("✓ 已複製！貼給 ChatGPT／Gemini／Canva 生完圖回來上傳即可。");
+      tell("✓ 已複製，貼給 AI 生完圖再回來上傳。");
     } else {
       box.focus();
       box.select();
       box.setSelectionRange(0, txt.length);
-      tell("手機瀏覽器未開放自動複製，已幫你全選文字，請長按選擇「複製」。");
+      tell("已全選文字，請長按按「複製」。");
     }
   };
 
@@ -1142,8 +1142,8 @@
     const shareUrl = getShareUrl();
     body.append(el("div", "info-box",
       state.liffApi
-        ? (state.inClient ? "已連接 LINE，可直接挑選好友送出整組滑動電子名片。" : "外部瀏覽器模式：可登入 LINE 送出滑動卡片，或複製專屬網址。")
-        : "可複製專屬名片網址貼給好友，或在 LINE 裡點「資訊組小幫手」選單直接分享滑動卡片。"
+        ? (state.inClient ? "可直接選 LINE 好友送出滑動名片。" : "可登入 LINE 傳送卡片，或直接複製網址。")
+        : "複製網址貼給好友，或在 LINE 資訊組小幫手開啟分享。"
     ));
 
     const addOption = (title, sub, onClick) => {

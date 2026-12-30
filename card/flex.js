@@ -59,7 +59,7 @@ window.HuaCardFlex = (() => {
     const profession = (profile.profession || "都市更新與房產協作").trim().slice(0, 48);
     const slogan = (profile.slogan || "專業引薦，一起把好案子做好").trim().slice(0, 72);
     const coffeeHeadline = (custom.coffeeHeadline || "想約喝杯咖啡認識我？").trim().slice(0, 30);
-    const coffeeNote = (custom.coffeeNote || "歡迎一對一聊聊，認識彼此的事業與合作機會。").trim().slice(0, 90);
+    const coffeeNote = (custom.coffeeNote || "有興趣聊聊合作，隨時約我喝杯咖啡。").trim().slice(0, 90);
 
     const coverHttps = safeHttpsUrl(custom.coverUrl, "") || safeHttpsUrl(profile.photo, "") || lib.themes.A.flexHero;
     const slidesHttps = (Array.isArray(custom.slides) ? custom.slides : [])
@@ -185,7 +185,7 @@ window.HuaCardFlex = (() => {
         layout: "vertical",
         spacing: "md",
         contents: [
-          { type: "text", text: "BNI 華都更分會・商務交流", size: "xs", color: accentColor, weight: "bold" },
+          { type: "text", text: "BNI 華都更分會", size: "xs", color: accentColor, weight: "bold" },
           { type: "text", text: coffeeHeadline, size: "xl", weight: "bold", color: mainColor, wrap: true },
           { type: "text", text: coffeeNote, size: "sm", color: "#4A524F", wrap: true },
           {
