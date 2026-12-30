@@ -1745,14 +1745,15 @@
     showCard(card, {owner:true, synced:true, share:true});
   }
 
-  async function previewDemoCard(no, codes) {
+  async function previewDemoCard(no, codes, {theme, page = 1} = {}) {
     if (onboarding.hidden || !LIB.seeds[no]) return;
     const revision = ++state.viewRevision;
     state.currentCard = 0;
     const sample = {mode:"template", ...LIB.seeds[no]};
     if (codes && sample.mode !== "custom") {
       // 指定勾選的範例完全使用內建資料，不會被稍後的雲端回應覆蓋。
-      showCard({...sample, chainCode:codes[0], chainCodes:codes}, {demo:true});
+      state.currentCard = page - 1;
+      showCard({...sample, theme:theme ?? sample.theme, chainCode:codes[0], chainCodes:codes}, {demo:true});
       return;
     }
     showCard(sample, {demo:true});
@@ -1800,8 +1801,17 @@
         unavailable("");
         return;
       }
+      // 只有範例連結接受指定風格與起始頁，不套用到夥伴的正式名片或個人草稿。
+      const demoCodes = codes || FLEX.chainCodes(LIB.seeds["003"], LIB);
+      const theme = qs.get("theme");
+      const page = qs.get("page") ?? "1";
+      if (qs.getAll("theme").length > 1 || (theme !== null && !/^[ABC]$/.test(theme)) ||
+          qs.getAll("page").length > 1 || !/^[1-8]$/.test(page) || Number(page) > demoCodes.length + 3) {
+        unavailable("", "範例風格或頁碼有誤，請重新開啟完整的預覽連結。");
+        return;
+      }
       showStart();
-      await previewDemoCard("003", codes || FLEX.chainCodes(LIB.seeds["003"], LIB));
+      await previewDemoCard("003", demoCodes, {theme, page:Number(page)});
       return;
     }
     const login = initLiff();
