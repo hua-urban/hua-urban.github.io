@@ -356,7 +356,19 @@ dialog {
 }
 dialog::backdrop { background: rgba(15, 25, 24, 0.62); backdrop-filter: blur(4px); }
 body:has(dialog[open]) { overflow: hidden; }
-.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dlg-head {
+  position: sticky;
+  top: -20px;
+  z-index: 5;
+  background: #ffffff;
+  padding: 14px 0 10px;
+  margin: -14px 0 12px;
+  border-bottom: 1px solid #eef1f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .dlg-head h2 { font-size: 19px; color: #1A211E; }
 .dlg-close { width: 36px; height: 36px; border-radius: 50%; background: #eef1f0; display: grid; place-items: center; }
 
@@ -481,24 +493,223 @@ body:has(dialog[open]) { overflow: hidden; }
 .share-item small { display: block; font-size: 12.5px; font-weight: 400; color: #5f6563; margin-top: 2px; }
 .share-item:last-of-type { border-bottom: 0; }
 
-/* ── 首次領取歡迎卡 ── */
+/* ── 首次領取歡迎卡與雙模式選擇 ── */
 .onboarding {
   max-width: 444px;
-  margin: 18px auto;
+  margin: 14px auto;
   padding: 0 13px;
 }
 .onb-card {
   background: #ffffff;
   border-radius: 18px;
-  padding: 22px 20px;
+  padding: 20px 18px;
   box-shadow: 0 12px 30px rgba(13, 61, 56, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 .onb-eyebrow { font-size: 12px; font-weight: 700; color: #CF2030; letter-spacing: .08em; }
-.onb-card h1 { font-size: 24px; color: #0D3D38; letter-spacing: .02em; }
-.onb-card p { font-size: 14.5px; color: #47524f; line-height: 1.6; }
+.onb-card h1 { font-size: 23px; color: #0D3D38; letter-spacing: .02em; }
+.onb-card p { font-size: 14px; color: #47524f; line-height: 1.6; }
+
+.mode-cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.mode-card {
+  text-align: left;
+  border: 1.5px solid #d7dad9;
+  border-radius: 14px;
+  padding: 13px 14px;
+  background: #fafaf8;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color .15s, background .15s;
+}
+.mode-card:hover { border-color: #CF2030; background: #fff7f8; }
+.mode-card strong { font-size: 16px; color: #1A211E; }
+.mode-card small { font-size: 12.5px; color: #58625f; line-height: 1.5; }
+.mode-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #CF2030;
+  color: #ffffff;
+}
+.mode-badge.alt { background: #0D3D38; }
+
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ms-btn {
+  border: 2px solid #dce1df;
+  border-radius: 12px;
+  padding: 10px 8px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.ms-btn strong { font-size: 13.5px; color: #1A211E; }
+.ms-btn small { font-size: 11px; color: #66706d; }
+.ms-btn[aria-pressed="true"] { border-color: #CF2030; background: #fff5f6; }
+
+.section-box {
+  background: #f8f9f8;
+  border: 1px solid #e2e6e4;
+  border-radius: 14px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sec-head h3 { font-size: 14px; font-weight: 750; color: #0D3D38; }
+.sec-head small { display: block; font-size: 12px; color: #5f6865; margin-top: 2px; line-height: 1.5; }
+
+.prompt-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pt-btn {
+  border: 1px solid #cfd6d4;
+  border-radius: 9px;
+  padding: 7px 4px;
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #3a4542;
+  line-height: 1.3;
+}
+.pt-btn[aria-pressed="true"] { background: #0D3D38; color: #ffffff; border-color: #0D3D38; }
+.prompt-tip { font-size: 12px; color: #5d6663; margin: 0; }
+.prompt-box {
+  width: 100%;
+  border: 1px solid #cfd6d4;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: #ffffff;
+  color: #1A211E;
+  resize: vertical;
+}
+.btn-copy-prompt {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 10px;
+  background: #0D3D38;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cover-upload-box { display: flex; gap: 10px; align-items: flex-start; }
+.cover-thumb { width: 72px; height: 108px; border-radius: 10px; object-fit: cover; border: 1px solid #d7dad9; background: #eee; flex: none; }
+.cover-upload-ctrl { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+.chk-line { display: flex !important; align-items: flex-start; gap: 7px; font-weight: 500 !important; font-size: 12px !important; color: #47524f !important; margin: 0 !important; }
+.chk-line input { width: auto !important; margin-top: 2px; }
+
+.slides-list { display: flex; flex-direction: column; gap: 8px; }
+#btnAddSlides { width: 100%; }
+.slide-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #dce1df;
+  border-radius: 11px;
+  padding: 7px 9px;
+}
+.slide-mini { width: 46px; height: 69px; border-radius: 7px; object-fit: cover; background: #eee; flex: none; }
+.slide-meta { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 650; color: #1A211E; }
+.slide-meta small { display: block; font-size: 11px; color: #66706d; font-weight: 400; }
+.slide-ops { display: flex; gap: 4px; }
+.mini-op { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #d1d6d4; background: #f8f9f8; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+
+.coffee-end-box {
+  background: #fff8f4;
+  border: 1px solid #efd5c6;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.coffee-pill { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #815E46; color: #ffffff; }
+.coffee-end-box strong { font-size: 15px; color: #2d221c; }
+.coffee-end-box small { font-size: 12px; color: #6e5a4d; line-height: 1.5; }
+
+/* ── 自己設計模式：滑動名片檢視樣式（滿版直式圖卡＋想約喝杯咖啡認識我固定結尾卡） ── */
+.CUSTOM article.card { background: #ffffff; border-radius: 18px; }
+.custom-media-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: #1b1e1d;
+  overflow: hidden;
+  flex: none;
+}
+.custom-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.custom-cover-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 36px 18px 16px;
+  background: linear-gradient(180deg, rgba(16, 20, 19, 0) 0%, rgba(16, 20, 19, 0.72) 48%, rgba(16, 20, 19, 0.92) 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.custom-cover-overlay .ov-eyebrow { font-size: 11.5px; letter-spacing: .1em; opacity: .88; font-weight: 600; }
+.custom-cover-overlay h1 { font-size: 30px; color: #ffffff; line-height: 1.18; }
+.custom-cover-overlay .ov-comp { font-size: 14px; opacity: .92; }
+.custom-cover-overlay .ov-prof { font-size: 13.5px; color: #f6d594; font-weight: 650; }
+.custom-cover-overlay .ov-slogan { font-size: 15px; font-weight: 600; margin-top: 4px; line-height: 1.4; }
+
+.coffee-card-top {
+  background: linear-gradient(145deg, #211c19 0%, #3a2721 100%);
+  color: #ffffff;
+  padding: 24px var(--side) 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coffee-eyebrow { font-size: 12px; letter-spacing: .12em; color: #e6c07b; font-weight: 700; }
+.coffee-card-top h2 { font-size: clamp(24px, 7.6cqw, 30px); color: #ffffff; line-height: 1.25; }
+.coffee-card-top p { font-size: 14.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.55; }
+.coffee-profile-box {
+  background: #faf6f1;
+  border: 1px solid #eadcc9;
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.coffee-profile-box strong { font-size: 17px; color: #261e1a; }
+.coffee-profile-box span { font-size: 13.5px; color: #5b4d44; }
+.coffee-meet-box {
+  background: #f5f5f3;
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 13.5px;
+  color: #363d3a;
+  line-height: 1.55;
+}
+.coffee-meet-box strong { color: #C8102E; }
+
+@media (min-width: 1220px) {
+  .CUSTOM section.rail {
+    display: flex;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 10px;
+  }
+  .CUSTOM article.card { width: 340px; }
+  .CUSTOM nav.dots { display: flex; }
+}
 
 #notice {
   background: #1A211E;
