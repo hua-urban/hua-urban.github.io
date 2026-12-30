@@ -6,6 +6,11 @@ window.HUA_CARD_CONFIG = Object.freeze({
   guestUrl: "https://hua-urban.com/guest/",
   siteUrl: "https://hua-urban.com/",
   chapterName: "BNI 華都更分會",
+  // 僅供電子名片選用，不列入分會的中央會員統計。專業別與公司依 BNI 華地產會員頁。
+  cardDirector: Object.freeze({
+    memberNo: "000", name: "邱碩鈺", alias: "邱愛莉", role: "董顧",
+    profession: "房地產規劃顧問", company: "好事一二三股份有限公司 House123"
+  }),
   meetingTime: "07:00–09:00",
   socialTime: "06:30"
 });
