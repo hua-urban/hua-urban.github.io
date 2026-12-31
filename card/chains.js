@@ -204,7 +204,7 @@ window.HUA_CARD_DATA = Object.freeze({
       lineUrl: "https://line.me/ti/p/SjolcF43tw",
       chainCode: "D",
       specialty: "個人/企業 AI 應用與培訓、團隊協作培力、品牌網站AI重塑",
-      theme: "B",
+      theme: "A",
       photo: ""
     },
     "007": {

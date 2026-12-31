@@ -1933,7 +1933,11 @@
     try {
       const res = await apiGet({id:no});
       if (revision !== state.viewRevision || !state.demo || state.previewTheme) return;
-      if (res?.ok && matchesMember(res.card, no)) showCard(res.card, {demo:true, share:true});
+      if (!res?.ok || !matchesMember(res.card, no)) return;
+      // 範例固定用指定風格，避免畫面中途換色。與本人公開的風格不同時，只供試看。
+      const keepTheme = sample.mode !== "custom" && res.card.mode !== "custom";
+      const next = keepTheme ? {...res.card, theme:sample.theme} : res.card;
+      showCard(next, {demo:true, share:next.theme === res.card.theme});
     } catch (_) { /* 範例仍可瀏覽，不將預覽存入本人名片。 */ }
   }
 
