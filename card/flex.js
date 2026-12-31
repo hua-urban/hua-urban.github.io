@@ -39,8 +39,12 @@ window.HuaCardFlex = (() => {
 
   function safeTelUrl(phone) {
     if (typeof phone !== "string") return "";
-    const digits = phone.replace(/[^\d+]/g, "");
-    if (!digits || digits.length < 7) return "";
+    // 先轉半形，再取第一組完整號碼。分機與第二支電話不接在後面。
+    const plain = phone.normalize("NFKC").replace(/[\u2010-\u2015\u2212\u30fc]/g, "-");
+    const digits = (plain.match(/\+?[\d(][\d\s().-]*/g) || [])
+      .map(part => part.replace(/[^\d+]/g, "").replace(/^\+8860/, "+886"))
+      .find(part => /^\+?\d{7,15}$/.test(part));
+    if (!digits) return "";
     if (digits.startsWith("09") && digits.length === 10) {
       return "tel:+886" + digits.slice(1);
     }

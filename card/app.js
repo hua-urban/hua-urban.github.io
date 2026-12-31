@@ -43,6 +43,7 @@
     liffApi: null,
     inClient: false,
     lineUser: null,
+    lineExpired: false,
     draftMode: "template", // "custom" | "template"
     draftTheme: "A",
     draftChains: [],
@@ -796,6 +797,20 @@
     return duplicate ? members : [director, ...members];
   }
 
+  // 直接讀中央名冊，不看 24 小時快取。成功才更新畫面與快取。
+  async function refreshRoster() {
+    if (offline || typeof window.HuaMembers?.load !== "function") return false;
+    try {
+      const res = await bounded(window.HuaMembers.load(), 15000, "名冊讀取逾時。");
+      if (!res?.ok || !Array.isArray(res.snapshot?.members) || !res.snapshot.members.length) return false;
+      state.roster = cardRoster(res.snapshot.members);
+      state.rosterReady = true;
+      saveCachedRoster(res.snapshot.members);
+      populateMemberSelects();
+      return true;
+    } catch (_) { return false; }
+  }
+
   async function loadRoster() {
     const cached = offline ? null : loadCachedRoster();
     if (cached) {
@@ -808,18 +823,9 @@
       $("rosterHint").textContent = "正在讀取名冊，可以先看下方範例。";
       $("rosterHint").hidden = false;
     }
-    if (!offline && window.HuaMembers && typeof window.HuaMembers.load === "function") {
-      try {
-        const res = await bounded(window.HuaMembers.load(), 15000, "名冊讀取逾時。");
-        if (res?.ok && Array.isArray(res.snapshot?.members) && res.snapshot.members.length) {
-          state.roster = cardRoster(res.snapshot.members);
-          state.rosterReady = true;
-          saveCachedRoster(res.snapshot.members);
-          populateMemberSelects();
-          $("rosterHint").hidden = true;
-          return;
-        }
-      } catch (_) {}
+    if (await refreshRoster()) {
+      $("rosterHint").hidden = true;
+      return;
     }
     if (offline) {
       state.roster = [
@@ -1325,11 +1331,53 @@
       return false;
     }
     if (state.rosterReady && findRosterMember(p.memberNo)?.name !== p.name) {
-      tell("名冊中的姓名或編號已變更，請重新確認後再編輯。");
+      tell("名冊中的姓名或編號已變更，請先按「重新註冊」確認。");
       return false;
     }
     return true;
   }
+
+  const sameName = (a, b) => [a, b].map(v => String(v || "").normalize("NFKC").replace(/\s+/g, ""))
+    .every((v, _, all) => v && v === all[0]);
+
+  // 名冊改名時讓本人確認後沿用新姓名。編號可能已換人，未經 LINE 確認的名片不放行。
+  async function withRosterName(card) {
+    const no = normMemberNo(card.memberNo);
+    if (!offline) {
+      tell("正在確認最新名冊，請稍候。");
+      if (!await refreshRoster()) { tell("暫時讀不到最新名冊，請稍後再試。"); return null; }
+    }
+    const member = findRosterMember(no);
+    if (!member) { tell("名冊目前沒有 NO." + no + "，請聯絡分會確認編號。"); return null; }
+    if (member.name === card.name) return card;
+    const next = {...card, name:member.name};
+    if (sameName(member.name, card.name) || member.aliases?.some(alias => sameName(alias, card.name))) return next;
+    if (CFG.apiUrl && !(state.synced && state.lineUser?.userId)) {
+      tell("名冊姓名已變更，請用原本的 LINE 帳號登入後再更新。");
+      return null;
+    }
+    return await confirmRename(no, card.name, member.name) ? next : null;
+  }
+
+  let answerRename = null;
+  function confirmRename(no, before, after) {
+    const dialog = $("renameDialog");
+    if (dialog.open) return Promise.resolve(false);
+    $("renameText").textContent = "NO." + no + " 在名冊上的姓名是「" + after + "」，你的名片目前是「" + before +
+      "」。如果是同一個人，請按「更新姓名」，再到編輯頁儲存。";
+    return new Promise(resolve => {
+      answerRename = resolve;
+      dialog.showModal();
+    });
+  }
+  function finishRename(ok) {
+    const answer = answerRename;
+    answerRename = null;
+    if ($("renameDialog").open) $("renameDialog").close();
+    answer?.(ok);
+  }
+  $("btnRenameYes").onclick = () => finishRename(true);
+  $("renameDialog").addEventListener("close", () => finishRename(false));
 
   function openEditModal(p, locked, mode) {
     if (!p || state.edit || editDialog.open || (locked && !ownerIsCurrent(p))) return;
@@ -1415,7 +1463,9 @@
       if (state.themeBusy || state.edit || !state.profile || state.profile.mode === "custom") return;
       const nextTheme = btn.dataset.theme;
       if (!LIB.themes[nextTheme] || (state.profile.theme || "A") === nextTheme) return;
+      // 後台儲存後會換新的更新時間。留著舊時間，重開時會把複選順序當成過期。
       const updated = {...state.profile, theme:nextTheme};
+      delete updated.updatedAt;
       if (state.demo) {
         state.previewTheme = nextTheme;
         state.readyToShare = false;
@@ -1535,12 +1585,16 @@
     if (custom && bookingUrl && !FLEX.safeHttpsUrl(bookingUrl, "")) {
       fieldError("fBookingUrl", "預約網址請以 https:// 開頭，或將這欄留空。");
     }
+    const phone = $("fPhone").value.normalize("NFKC").trim();
+    if (phone && !FLEX.safeTelUrl(phone)) {
+      fieldError("fPhone", "請填寫可撥打的電話號碼，例如 0912-345-678，或將這欄留空。");
+    }
     const base = edit.base.custom || {};
     return {
       mode:state.draftMode, memberNo:no, name:edit.name,
       company:$("fCompany").value.trim(), profession:$("fProfession").value.trim(),
       slogan:$("fSlogan").value.trim(), chainCode:chainCodes[0], chainCodes,
-      specialty:$("fSpecialty").value.trim(), phone:$("fPhone").value.trim(),
+      specialty:$("fSpecialty").value.trim(), phone,
       email:$("fEmail").value.trim(), lineUrl, bookingUrl, theme:state.draftTheme,
       photo:custom ? edit.base.photo || "" : state.draftPhoto,
       custom:custom ? {
@@ -1664,7 +1718,10 @@
     if (url !== getShareUrl()) return;
     const body = $("shareBody");
     body.replaceChildren();
-    body.append(el("div", "info-box", error || (canPick()
+    const expired = canRelogin();
+    body.append(el("div", "info-box", error || (expired
+      ? "LINE 登入已失效。重新登入後可挑選好友，也可以直接複製網址。"
+      : canPick()
       ? "可選擇 LINE 好友傳送整組名片，或直接複製網址。"
       : "複製網址貼給好友，即可開啟這組名片。")));
 
@@ -1685,6 +1742,8 @@
     };
     if (state.liffApi && !state.liffApi.isLoggedIn()) {
       addOption("登入 LINE", "登入後，在這張名片按「分享名片」即可挑選好友。", () => state.liffApi.login({redirectUri:url}));
+    } else if (expired) {
+      addOption("重新登入 LINE", "登入後，在這張名片按「分享名片」即可挑選好友。", () => relogin(url));
     } else if (canPick()) {
       addOption("用 LINE 傳送滑動名片", "挑選 LINE 好友或群組直接送出。", shareViaLine);
     }
@@ -1718,9 +1777,16 @@
         try {
           const p = await bounded(window.liff.getProfile(), 6000, "LINE 身分確認逾時。");
           state.lineUser = { userId: p.userId || "", displayName: p.displayName || "", pictureUrl: p.pictureUrl || "" };
-        } catch (_) {}
+        } catch (_) { state.lineExpired = true; }
       }
     } catch (_) { state.liffApi = null; }
+  }
+
+  // SDK 仍記得登入狀態、實際憑證已失效時，要先登出才能重新登入。LINE 內建畫面不支援這個動作。
+  function canRelogin() { return Boolean(state.liffApi && state.lineExpired && !state.inClient); }
+  function relogin(redirectUri) {
+    try { state.liffApi.logout(); } catch (_) {}
+    state.liffApi.login({redirectUri});
   }
 
   function hideBootLoader() {
@@ -1747,11 +1813,25 @@
     if (!editDialog.open) state.edit = null;
   });
   $("btnCopyLink").onclick = copyShareUrl;
+  let checkingOwner = false;
   async function openOwnerEditor() {
-    if (!state.isOwnerView || !state.profile || state.themeBusy) return;
+    if (!state.isOwnerView || !state.profile || state.themeBusy || checkingOwner) return;
     if (!state.rosterTask) startRoster();
     if (CFG.apiUrl && !state.rosterReady && !state.lineUser?.userId) await state.rosterTask;
-    if (state.isOwnerView && state.profile && !state.themeBusy) openEditModal(state.profile, true);
+    const current = state.profile;
+    if (!state.isOwnerView || !current || state.themeBusy || checkingOwner) return;
+    // 姓名與名冊一致時直接開啟，只有不同時才重抓名冊並請本人確認。
+    if (!state.rosterReady || findRosterMember(current.memberNo)?.name === current.name) {
+      openEditModal(current, true);
+      return;
+    }
+    checkingOwner = true;
+    try {
+      const card = await withRosterName(current);
+      if (card && state.isOwnerView && state.profile === current && !state.themeBusy) {
+        openEditModal(card, true);
+      }
+    } finally { checkingOwner = false; }
   }
   $("btnEditCard").onclick = $("btnOwnerEditBottom").onclick = openOwnerEditor;
   $("btnLoginOwner").onclick = () => {
@@ -1790,6 +1870,7 @@
     showStart();
     onboarding.hidden = true;
     $("unavailable").hidden = false;
+    $("btnRelogin").hidden = true;
     $("unavailableReason").textContent = reason ||
       (no ? "目前找不到編號 " + no + " 的名片，請向分享者確認連結，或稍後再試。" : "名片連結的編號格式有誤，請向分享者索取完整連結。");
   }
@@ -1872,6 +1953,12 @@
     if (!state.rosterTask && $("newMemberChoice").hidden !== true) startRoster();
   };
   $("btnRetry").onclick = () => window.location.reload();
+  $("btnRelogin").onclick = () => {
+    if (!canRelogin()) return;
+    const register = new URLSearchParams(window.location.search).get("register") === "1";
+    try { relogin(CFG.publicUrl + (register ? "?register=1" : "")); }
+    catch (_) { tell("暫時無法開啟 LINE 登入，請稍後再試。"); }
+  };
 
   async function loadView() {
     const qs = new URLSearchParams(window.location.search);
@@ -1908,7 +1995,8 @@
     const login = initLiff();
     if (no) {
       // 有指定編號，只能顯示確實相符的公開資料，不從名冊或草稿拼湊。
-      const instant = cachedPublicCard(no) || (LIB.seeds[no] ? {mode:"template", ...LIB.seeds[no]} : null);
+      // 內建範例不會跟著本人更新，連得到後台時不拿來代替正式名片。
+      const instant = cachedPublicCard(no) || (!CFG.apiUrl && LIB.seeds[no] ? {mode:"template", ...LIB.seeds[no]} : null);
       if (instant) showCard(publicVersion(instant, codes));
       const res = CFG.apiUrl ? await apiGet({id:no}).catch(() => null) : null;
       if (!res?.ok || !matchesMember(res.card, no)) {
@@ -1953,7 +2041,9 @@
         return;
       }
     } else {
-      unavailable("", "暫時無法確認 LINE 身分，請重新讀取。");
+      unavailable("", canRelogin() ? "LINE 登入已失效，請重新登入。"
+        : "暫時無法確認 LINE 身分。請關閉這個畫面，再從 LINE 重新開啟。");
+      $("btnRelogin").hidden = !canRelogin();
       return;
     }
     if (state.liffApi && !state.liffApi.isLoggedIn()) $("btnLoginOwner").hidden = false;

@@ -13,8 +13,8 @@
 <script defer src="config.js?v=d5ebc42091"></script>
 <script defer src="chains.js?v=499505f093"></script>
 <script defer src="prompts.js"></script>
-<script defer src="flex.js?v=784eae72e3"></script>
-<script defer src="app.js?v=932281c8ef"></script>
+<script defer src="flex.js?v=acdb3f31cc"></script>
+<script defer src="app.js?v=d914e2cf1c"></script>
 </head>
 <body>
 <div id="bootLoader" class="boot-loader" aria-live="polite">
@@ -82,6 +82,7 @@
     <span class="onb-eyebrow">BNI 華都更分會</span>
     <h1>暫時無法顯示這張名片</h1>
     <p id="unavailableReason"></p>
+    <button type="button" class="action reserve" id="btnRelogin" hidden>重新登入 LINE</button>
     <button type="button" class="action share" id="btnRetry">重新讀取</button>
     <a class="action site" id="backHome" href="./index.html">回到電子名片首頁</a>
   </section>
@@ -310,6 +311,18 @@
   <div class="dlg-actions">
     <button type="button" class="btn-sec" data-close>取消</button>
     <button type="button" class="btn-pri" id="btnDemoApply">套用預覽</button>
+  </div>
+</dialog>
+
+<dialog id="renameDialog" aria-labelledby="renameTitle" aria-describedby="renameText">
+  <div class="dlg-head">
+    <h2 id="renameTitle">確認名冊姓名</h2>
+    <button type="button" class="dlg-close" data-close aria-label="關閉">✕</button>
+  </div>
+  <p id="renameText"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn-sec" data-close>取消</button>
+    <button type="button" class="btn-pri" id="btnRenameYes">更新姓名</button>
   </div>
 </dialog>
 
