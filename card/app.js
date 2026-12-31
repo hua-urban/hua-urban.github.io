@@ -114,6 +114,12 @@
     return /^\d+$/.test(digits) ? digits.padStart(3, "0") : "";
   }
 
+  // 只在公開讀取和分享時使用別名，註冊及會員身分仍只接受原本的編號。
+  const AMA_ID = "003-1";
+  function publicCardId(raw) {
+    return raw === AMA_ID ? AMA_ID : normMemberNo(raw);
+  }
+
   function isSafeImgSrc(raw) {
     return typeof raw === "string" &&
       (/^data:image\/(jpeg|png|webp);base64,/i.test(raw) || Boolean(FLEX.safeHttpsUrl(raw, "")));
@@ -219,7 +225,22 @@
   function renderCustomDeck(profile) {
     const custom = profile.custom || {};
     applyTheme("A", true);
-    document.title = (profile.name || "夥伴") + "｜華都更電子名片";
+    const cases = profile.memberNo === AMA_ID ? [
+      ["台南大橋國中風雨球場", "daqiao-junior-high-school"],
+      ["看馬場怎麼選吊扇", "hanover-riding-club"],
+      ["看賣場的客製細節", "costco-kaohsiung"],
+      ["看新烏日站的規劃", "xinwuri-station"]
+    ] : null;
+    function caseLinks(index, fallback) {
+      if (!cases?.[index] || total !== cases.length) return fallback;
+      const [label, anchor] = cases[index];
+      const link = el("a", "action site", label);
+      link.href = "https://www.amafans.com/cases#" + anchor;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      return [link];
+    }
+    document.title = (profile.name || "夥伴") + (cases ? "｜有風的地方・Ama Fans 國際精工" : "｜華都更電子名片");
     rail.setAttribute("aria-label", (profile.name || "夥伴") + "的電子名片，左右滑動切換");
 
     const slides = Array.isArray(custom.slides) ? Array.from(custom.slides) : [];
@@ -232,7 +253,7 @@
     const coverCard = el("article", "card");
     coverCard.setAttribute("aria-label", "個人封面名片");
     const media1 = customImage(custom.coverUrl, (profile.name || "夥伴") + "封面照", true);
-    coverCard.append(media1, buildFooter(0, total, profile, false));
+    coverCard.append(media1, buildFooter(0, total, profile, false, caseLinks(0)));
     nodes.push(coverCard);
 
     // 第 2～N 張：夥伴自己上傳的圖卡
@@ -240,7 +261,7 @@
       const card = el("article", "card");
       card.setAttribute("aria-label", "第 " + (i + 2) + " 張自訂圖卡");
       const media = customImage(src, "第 " + (i + 2) + " 張介紹圖");
-      card.append(media, buildFooter(i + 1, total, profile, false));
+      card.append(media, buildFooter(i + 1, total, profile, false, caseLinks(i + 1)));
       nodes.push(card);
     });
 
@@ -268,7 +289,7 @@
         aBook.rel = "noopener noreferrer";
         extraBtns.push(aBook);
       }
-      endCard.append(mediaEnd, buildFooter(total - 1, total, profile, true, extraBtns));
+      endCard.append(mediaEnd, buildFooter(total - 1, total, profile, true, caseLinks(total - 1, extraBtns)));
     } else {
       const top = el("div", "coffee-card-top");
       top.append(
@@ -890,7 +911,7 @@
   }
 
   function matchesMember(card, no) {
-    return !!(no && card && normMemberNo(card.memberNo) === no);
+    return !!(no && card && publicCardId(card.memberNo) === no);
   }
 
   function savedOwner() {
@@ -910,7 +931,7 @@
 
   function cacheCard(p) {
     if (!p || !p.memberNo) return;
-    try { localStorage.setItem(LOCAL_PREFIX + "public:" + normMemberNo(p.memberNo), JSON.stringify(p)); }
+    try { localStorage.setItem(LOCAL_PREFIX + "public:" + publicCardId(p.memberNo), JSON.stringify(p)); }
     catch (_) {}
   }
 
@@ -1667,7 +1688,7 @@
 
   // ── 分享名片（支援雙模式 Flex Carousel） ──
   function getShareUrl() {
-    const no = normMemberNo(state.profile?.memberNo);
+    const no = publicCardId(state.profile?.memberNo);
     if (!no || no !== state.viewId || !state.readyToShare || state.themeBusy) return "";
     return FLEX.cardUrl({...state.profile, memberNo:no}, CFG, LIB);
   }
@@ -1876,7 +1897,7 @@
   }
 
   function showCard(card, {owner = false, demo = false, synced = false, share = false} = {}) {
-    state.viewId = normMemberNo(card.memberNo);
+    state.viewId = publicCardId(card.memberNo);
     // 只更新 000 已知舊姓名的顯示。保留本人填過的專業、照片、勾選與儲存狀態。
     const director = CFG.cardDirector;
     if (director && state.viewId === director.memberNo && director.aliases?.includes(card.name) &&
@@ -1966,7 +1987,7 @@
 
   async function loadView() {
     const qs = new URLSearchParams(window.location.search);
-    const no = normMemberNo(qs.get("id"));
+    const no = publicCardId(qs.get("id"));
     if (qs.has("id") && (!no || qs.getAll("id").length !== 1)) {
       unavailable("");
       return;
@@ -2003,6 +2024,10 @@
       const instant = cachedPublicCard(no) || (!CFG.apiUrl && LIB.seeds[no] ? {mode:"template", ...LIB.seeds[no]} : null);
       if (instant) showCard(publicVersion(instant, codes));
       const res = CFG.apiUrl ? await apiGet({id:no}).catch(() => null) : null;
+      // 後台會移除連字號。只接受這張自訂名片的確切回傳值，不轉換 003 或 031。
+      if (no === AMA_ID && res?.ok && res.card?.mode === "custom" && res.card.memberNo === "0031") {
+        res.card = {...res.card, memberNo:AMA_ID};
+      }
       if (!res?.ok || !matchesMember(res.card, no)) {
         if (!res && instant) {
           if (CFG.apiUrl) tell("目前無法連線，顯示上次的預覽，暫停分享。");
@@ -2013,7 +2038,7 @@
       }
       cacheCard(res.card);
       showCard(publicVersion(res.card, codes), {synced:true, share:true});
-      if (codes) return;
+      if (codes || no === AMA_ID) return;
       await login;
       const uid = state.lineUser?.userId;
       if (!uid) return;
