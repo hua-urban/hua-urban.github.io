@@ -2,8 +2,8 @@
   "designId": "DAHIJ-tcWYM",
   "meetingDate": "2027-01-06",
   "exportMethod": "Canva REST API original PDF",
-  "publishedAt": "2027-01-02T03:36:06.597101+08:00",
-  "pdfSha256": "bc7aef130e35cd8ff561ff1c93aaa6911f6f9cbf8d55f58cdf6a61ba9693663a",
+  "publishedAt": "2027-01-02T13:27:21.990313+08:00",
+  "pdfSha256": "636af23e4dfdb9bea6d64ae0c0d1e89bf07dcb9d77ac4b03ec4f62cd7354ae48",
   "cards": [
     {
       "page": 66,
@@ -12,8 +12,8 @@
     },
     {
       "page": 67,
-      "url": "images/topic-card-2027-01-06-2-ea2d197ffb2f.png",
-      "sha256": "ea2d197ffb2f8a08b9b9f05f8209778cbd1b283d70d322c687ce27b04ca97ac3"
+      "url": "images/topic-card-2027-01-06-2-27217a3cd24f.png",
+      "sha256": "27217a3cd24f42fed29c7ebed4e03a2759d5b0b4f6e6cb8ad4fa2862475796a5"
     }
   ]
 }
